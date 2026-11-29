@@ -1,4 +1,4 @@
-#How to run the program
+# How to run the program
 
 first, run 'chmod +x execute.sh run.sh' 
 
@@ -6,11 +6,7 @@ then, './run'
 
 finally, './execute.sh'
 
----
-
-### My Personal Note
-
----
+<h3 align="center">—————— My Personal Note ——————</h3>
 
 # Memory: The Stack and the Heap
 
