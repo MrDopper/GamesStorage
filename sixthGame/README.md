@@ -1,3 +1,17 @@
+#How to run the program
+
+first, run 'chmod +x execute.sh run.sh' 
+
+then, './run'
+
+finally, './execute.sh'
+
+---
+
+### My Personal Note
+
+---
+
 # Memory: The Stack and the Heap
 
 every variable in every program has lived somewhere in the computer's memory. 
