@@ -57,7 +57,18 @@ const float STAR_SIZE = 96.0f;
 const float STAR_GROWTH = 0.5f; // how much bigger it grows
 const float STAR_Y = -40.0f;    // its center, from the hole's top
 
-//The strip across the top of the window, and the end of the round
+// The strip across the top of the window, and the end of the round
+const float STRIP_H = 70.0f;
+const float TITLE_X = 12.0f; // where the title goes in the strip
+const float TITLE_Y = 2.0f;
+const float TITLE_SCALE = 0.4f;
+const SDL_FRect TIMER_BAR = {470.0f, 24.0f, 300.0f, 22.0f};
+const float BAR_INSET = 4.0f; // the gap inside the bar's frame
+
+const SDL_Color STRIP_COLOUR = {20, 50, 20, 110};    // SEE-through green
+const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
+const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
+const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
 
 // The five things a mole can be doing
 enum class MoleState
@@ -346,6 +357,44 @@ void drawMallet(SDL_Renderer *renderer, const Textures &t, float mouseX, float m
     }
     SDL_RenderTextureRotated(renderer, t.mallet, nullptr, &dst, angle, &MALLET_PIVOT, SDL_FLIP_NONE);
 }
+
+// Fill a rectange with a colour
+void drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour)
+{
+    SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
+    SDL_RenderFillRect(renderer, &rect);
+}
+// The strip across the top: the tile on the left, and timer bar
+void drawHub(SDL_Renderer *renderer, const Textures &t, const Game &game)
+{
+    SDL_FRect strip = {0.0f, 0.0f, static_cast<float>(WINDOW_W), STRIP_H};
+    drawRect(renderer, strip, STRIP_COLOUR);
+
+    float titleW = 0.0f;
+    float titleH = 0.0f;
+    SDL_GetTextureSize(t.title, &titleW, &titleH);
+    SDL_FRect titleRect = {TITLE_X, TITLE_Y, titleW * TITLE_SCALE, titleH * TITLE_SCALE};
+    SDL_RenderTexture(renderer, t.title, nullptr, &titleRect);
+    SDL_SetRenderDrawColor(renderer, FRAME_COLOUR.r, FRAME_COLOUR.g, FRAME_COLOUR.b, FRAME_COLOUR.a);
+    SDL_RenderRect(renderer, &TIMER_BAR);
+
+    float fraction = game.timeLeft / ROUND_TIME; // 1 when full, 0 when empty
+    SDL_FRect fill = {TIMER_BAR.x + BAR_INSET, TIMER_BAR.y + BAR_INSET, (TIMER_BAR.w - 2.0f * BAR_INSET) * fraction, TIMER_BAR.h - 2.0f * BAR_INSET};
+    drawRect(renderer, fill, BAR_COLOUR);
+}
+
+// Dim the whole field, and show the "Time's up!" banner in the middle
+void drawTimesUp(SDL_Renderer *renderer, const Textures &t)
+{
+    SDL_FRect everything = {0.0f, 0.0f, static_cast<float>(WINDOW_W), static_cast<float>(WINDOW_H)};
+    drawRect(renderer, everything, DIM_COLOUR);
+
+    float w = 0.0f;
+    float h = 0.0f;
+    SDL_GetTextureSize(t.timesUp, &w, &h);
+    SDL_FRect dst = {(WINDOW_W - w) / 2.0f, (WINDOW_H - h) / 2.0f, w, h};
+    SDL_RenderTexture(renderer, t.timesUp, nullptr, &dst);
+}
 // Draw one hole: its back, then its mole, then its front lip
 void drawHole(SDL_Renderer *renderer, const Textures &t, const Hole &hole)
 {
@@ -443,6 +492,11 @@ int main(int argc, char *argv[])
                 {
                     running = false;
                 }
+                else if (event.key.key == SDLK_R && game.gameOver)
+                {
+                    resetGame(game);
+                    updateTitle(window, game);
+                }
             }
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             {
@@ -463,7 +517,13 @@ int main(int argc, char *argv[])
             // Capped it.
             delta = MAX_DELTA;
         }
+        // MOve the game on by one frame
+        bool wasOver = game.gameOver;
         updateGame(game, delta);
+        if (game.gameOver != wasOver)
+        {
+            updateTitle(window, game); // the round has just ended
+        }
         // Draw the frame, starting with the grass.
         // This function draws texture over and over.
         // first nullptr means drawing all of it. second nullptr means drawing the whole window.
@@ -473,6 +533,11 @@ int main(int argc, char *argv[])
         for (int i = 0; i < HOLE_COUNT; i++)
         {
             drawStar(renderer, textures, game.holes[i]);
+        }
+        drawHub(renderer, textures, game);
+        if (game.gameOver)
+        {
+            drawTimesUp(renderer, textures);
         }
         float mouseX = 0.0f;
         float mouseY = 0.0f;
