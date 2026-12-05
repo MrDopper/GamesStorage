@@ -9,6 +9,8 @@ Libraries: SDL3, SDL3_Image
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
+#include "Texture.hpp"
+#include "Hole.hpp"
 #include <string>
 
 const int WINDOW_W = 800;
@@ -70,40 +72,6 @@ const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
 const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
 const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
 
-// The five things a mole can be doing
-enum class MoleState
-{
-    Hidden,
-    Rising,
-    Up,
-    Bonked,
-    Sinking
-};
-// ONe hole, and the mole that lives in it
-struct Hole
-{
-    float x; // The hole's top-left corner on screen
-    float y;
-    MoleState state;
-    float shown;      // How many pixels of the mole are showing
-    float timer;      // Seconds left while it's Up or Boned
-    float startTimer; // second left on this hole's star
-    float facingLeft; // true to draw the mole flipped
-};
-// Every picture in the game, each one starting as "not loaded yet"
-struct Textures
-{
-    SDL_Texture *grass = nullptr;
-    SDL_Texture *holeBack = nullptr;
-    SDL_Texture *holdFront = nullptr;
-    SDL_Texture *mole = nullptr;
-    SDL_Texture *moleBonked = nullptr;
-    SDL_Texture *mallet = nullptr;
-    SDL_Texture *star = nullptr;
-    SDL_Texture *title = nullptr;
-    SDL_Texture *timesUp = nullptr;
-};
-
 // Everything that changes while you play
 struct Game
 {
@@ -114,51 +82,6 @@ struct Game
     float swingTimer; // seconds left in the mallet's swing
     bool gameOver;
 };
-
-SDL_Texture *loadTexture(SDL_Renderer *renderer, const char *path)
-{
-    SDL_Texture *texture = IMG_LoadTexture(renderer, path);
-    if (texture == nullptr)
-        SDL_Log("Couldn't load %s: %s", path, SDL_GetError());
-    return texture;
-}
-
-// Load every picture, and report whether they all loaded
-bool loadTextures(SDL_Renderer *renderer, Textures &t)
-{
-    t.grass = loadTexture(renderer, "assets/grass.png");
-    t.holeBack = loadTexture(renderer, "assets/hole_back.png");
-    t.holdFront = loadTexture(renderer, "assets/hole_front.png");
-    t.mole = loadTexture(renderer, "assets/mole.png");
-    t.moleBonked = loadTexture(renderer, "assets/moleBonked.png");
-    t.mallet = loadTexture(renderer, "assets/mallet.png");
-    t.star = loadTexture(renderer, "assets/star.png");
-    t.title = loadTexture(renderer, "assets/title.png");
-    t.timesUp = loadTexture(renderer, "assets/timesUp.png");
-    return t.grass && t.holdFront && t.holeBack && t.mole && t.mallet && t.moleBonked && t.star && t.title && t.timesUp;
-}
-void destroyTexture(SDL_Texture *&texture)
-{
-    if (texture != nullptr)
-    {
-        SDL_DestroyTexture(texture);
-        texture = nullptr;
-    }
-}
-// Destroy every picture: safe even if some of them never loaded
-void destroyTextures(Textures &t)
-{
-    destroyTexture(t.grass);
-    destroyTexture(t.holeBack);
-    destroyTexture(t.holdFront);
-    destroyTexture(t.mole);
-    destroyTexture(t.moleBonked);
-    destroyTexture(t.mallet);
-    destroyTexture(t.star);
-    destroyTexture(t.star);
-    destroyTexture(t.title);
-    destroyTexture(t.timesUp);
-}
 
 // Put everything hol in its place, send every mole down, and reset
 void resetGame(Game &game)
@@ -330,7 +253,7 @@ void updateTitle(SDL_Window *window, const Game &game)
 }
 
 // Draw a hole's star, growing and fading as its timer runs down
-void drawStar(SDL_Renderer *renderer, const Textures &t, const Hole &hole)
+void drawStar(SDL_Renderer *renderer, const Texture &t, const Hole &hole)
 {
     if (hole.startTimer <= 0.0f)
     {
@@ -342,11 +265,11 @@ void drawStar(SDL_Renderer *renderer, const Textures &t, const Hole &hole)
     float centerY = hole.y + STAR_Y;
     SDL_FRect dst = {centerX - size / 2.0f, centerY - size / 2.0f, size, size};
 
-    SDL_SetTextureAlphaMod(t.star, static_cast<Uint8>(255.0f * life));
-    SDL_RenderTexture(renderer, t.star, nullptr, &dst);
-    SDL_SetTextureAlphaMod(t.star, 255); // solid again, for next time
+    SDL_SetTextureAlphaMod(t.star.get(), static_cast<Uint8>(255.0f * life));
+    SDL_RenderTexture(renderer, t.star.get(), nullptr, &dst);
+    SDL_SetTextureAlphaMod(t.star.get(), 255); // solid again, for next time
 }
-void drawMallet(SDL_Renderer *renderer, const Textures &t, float mouseX, float mouseY, float swingTimer)
+void drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mouseY, float swingTimer)
 {
     SDL_FRect dst = {mouseX - MALLET_HEAD.x, mouseY - MALLET_HEAD.y, MALLET_SIZE, MALLET_SIZE};
 
@@ -355,7 +278,7 @@ void drawMallet(SDL_Renderer *renderer, const Textures &t, float mouseX, float m
     {
         angle = SWING_ANGLE * (swingTimer / SWING_TIME);
     }
-    SDL_RenderTextureRotated(renderer, t.mallet, nullptr, &dst, angle, &MALLET_PIVOT, SDL_FLIP_NONE);
+    SDL_RenderTextureRotated(renderer, t.mallet.get(), nullptr, &dst, angle, &MALLET_PIVOT, SDL_FLIP_NONE);
 }
 
 // Fill a rectange with a colour
@@ -365,16 +288,16 @@ void drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &co
     SDL_RenderFillRect(renderer, &rect);
 }
 // The strip across the top: the tile on the left, and timer bar
-void drawHub(SDL_Renderer *renderer, const Textures &t, const Game &game)
+void drawHub(SDL_Renderer *renderer, const Texture &t, const Game &game)
 {
     SDL_FRect strip = {0.0f, 0.0f, static_cast<float>(WINDOW_W), STRIP_H};
     drawRect(renderer, strip, STRIP_COLOUR);
 
     float titleW = 0.0f;
     float titleH = 0.0f;
-    SDL_GetTextureSize(t.title, &titleW, &titleH);
+    SDL_GetTextureSize(t.title.get(), &titleW, &titleH);
     SDL_FRect titleRect = {TITLE_X, TITLE_Y, titleW * TITLE_SCALE, titleH * TITLE_SCALE};
-    SDL_RenderTexture(renderer, t.title, nullptr, &titleRect);
+    SDL_RenderTexture(renderer, t.title.get(), nullptr, &titleRect);
     SDL_SetRenderDrawColor(renderer, FRAME_COLOUR.r, FRAME_COLOUR.g, FRAME_COLOUR.b, FRAME_COLOUR.a);
     SDL_RenderRect(renderer, &TIMER_BAR);
 
@@ -384,22 +307,22 @@ void drawHub(SDL_Renderer *renderer, const Textures &t, const Game &game)
 }
 
 // Dim the whole field, and show the "Time's up!" banner in the middle
-void drawTimesUp(SDL_Renderer *renderer, const Textures &t)
+void drawTimesUp(SDL_Renderer *renderer, const Texture &t)
 {
     SDL_FRect everything = {0.0f, 0.0f, static_cast<float>(WINDOW_W), static_cast<float>(WINDOW_H)};
     drawRect(renderer, everything, DIM_COLOUR);
 
     float w = 0.0f;
     float h = 0.0f;
-    SDL_GetTextureSize(t.timesUp, &w, &h);
+    SDL_GetTextureSize(t.timesUp.get(), &w, &h);
     SDL_FRect dst = {(WINDOW_W - w) / 2.0f, (WINDOW_H - h) / 2.0f, w, h};
-    SDL_RenderTexture(renderer, t.timesUp, nullptr, &dst);
+    SDL_RenderTexture(renderer, t.timesUp.get(), nullptr, &dst);
 }
 // Draw one hole: its back, then its mole, then its front lip
-void drawHole(SDL_Renderer *renderer, const Textures &t, const Hole &hole)
+void drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &hole)
 {
     SDL_FRect holeRect = {hole.x, hole.y, HOLE_W, HOLE_H};
-    SDL_RenderTexture(renderer, t.holeBack, nullptr, &holeRect);
+    SDL_RenderTexture(renderer, t.holeBack.get(), nullptr, &holeRect);
     if (hole.shown > 0.0f)
     {
         // Just the top of the mole: the part that's out of the mole
@@ -407,7 +330,7 @@ void drawHole(SDL_Renderer *renderer, const Textures &t, const Hole &hole)
         SDL_FRect dst = moleRect(hole);
 
         bool bonked = hole.state == MoleState::Bonked;
-        SDL_Texture *picture = bonked ? t.moleBonked : t.mole;
+        SDL_Texture *picture = bonked ? t.moleBonked.get() : t.mole.get();
         SDL_FlipMode flip = hole.facingLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         // A quick red flash, just after a hit
         bool flashing = bonked && hole.timer > BONK_TIME - FLASH_TIME;
@@ -421,7 +344,7 @@ void drawHole(SDL_Renderer *renderer, const Textures &t, const Hole &hole)
             SDL_SetTextureColorMod(picture, 255, 255, 255); // Back to normal
         }
     }
-    SDL_RenderTexture(renderer, t.holdFront, nullptr, &holeRect);
+    SDL_RenderTexture(renderer, t.holeFront.get(), nullptr, &holeRect);
 }
 
 int main(int argc, char *argv[])
@@ -461,7 +384,7 @@ int main(int argc, char *argv[])
     }
 
     // Load every pciture, or tidy up and stop if any of them is missing
-    Textures textures;
+    Texture textures;
     if (!loadTextures(renderer, textures))
     {
         destroyTextures(textures); // The ones that did load
@@ -527,7 +450,7 @@ int main(int argc, char *argv[])
         // Draw the frame, starting with the grass.
         // This function draws texture over and over.
         // first nullptr means drawing all of it. second nullptr means drawing the whole window.
-        SDL_RenderTextureTiled(renderer, textures.grass, nullptr, 1.0f, nullptr);
+        SDL_RenderTextureTiled(renderer, textures.grass.get(), nullptr, 1.0f, nullptr);
         for (int i = 0; i < HOLE_COUNT; i++)
             drawHole(renderer, textures, game.holes[i]);
         for (int i = 0; i < HOLE_COUNT; i++)
@@ -545,6 +468,7 @@ int main(int argc, char *argv[])
         drawMallet(renderer, textures, mouseX, mouseY, game.swingTimer);
         SDL_RenderPresent(renderer);
     }
+    destroyTextures(textures);
     SDL_DestroyWindow(window);
     SDL_DestroyRenderer(renderer);
     SDL_Quit();

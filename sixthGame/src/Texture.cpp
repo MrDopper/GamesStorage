@@ -17,7 +17,7 @@ namespace
     }
 }
 
-bool loadTexures(SDL_Renderer *renderer, Texture &t)
+bool loadTextures(SDL_Renderer *renderer, Texture &t)
 {
     t.grass = loadTexture(renderer, "assets/grass.png");
     t.holeBack = loadTexture(renderer, "assets/hole_back.png");
