@@ -11,34 +11,21 @@ Libraries: SDL3, SDL3_Image
 #include <SDL3_image/SDL_image.h>
 #include "Texture.hpp"
 #include "Hole.hpp"
+#include "Game.hpp"
 #include <string>
 
 const int WINDOW_W = 800;
 const int WINDOW_H = 600;
 const float MAX_DELTA = 0.1f; // The longest frame we'll allow, in seconds
 
-// The holes: three rows of three
-const int HOLE_COLS = 3;
-const int HOLE_ROWS = 3;
-const int HOLE_COUNT = HOLE_COLS * HOLE_ROWS;
 const float HOLE_W = 200.0f; // Giving pixels
 const float HOLE_H = 100.0f;
-// Set up the position for the first hole
-const float FIRST_HOLE_X = 70.0f;
-const float FIRST_HOLE_Y = 176.0f;
-const float HOLE_GAP_X = 230.0f;
-const float HOLE_GAP_Y = 160.0f;
 
-// The moles, and the round
-const float MOLE_W = 120.0f;        // mole.png is 120 to 140
-const float MOLE_OFFSET_X = 40.0f;  // the mole's left edge, from the hole's
-const float MOLE_BASE_Y = 70.0f;    // Its bottom edge, hidden by the lip
-const float MOLE_MAX_SHOW = 130.0f; // pixels showing when it's fully up
-const float RISE_SPEED = 520.0f;    // pixels per second. going up and down
-const float ROUND_TIME = 60.0f;     // second in a round
+
+// The moles, and the round  
 const float START_UP_TIME = 1.2f;   // how long a mole waits, at the start
 const float END_UP_TIME = 0.55;     // and by the end of the round
-const float START_SPAWN_GAP = 0.9f; // seconds between moles, at the start
+
 const float END_SPAWN_GAP = 0.45f;  // and by the end
 const int SPAWN_TRIES = 10;         // random holes to try for a new mole
 
@@ -72,40 +59,6 @@ const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
 const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
 const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
 
-// Everything that changes while you play
-struct Game
-{
-    Hole holes[HOLE_COUNT];
-    int score;
-    float timeLeft;
-    float spawnTimer; // seconds until the next mole comes up
-    float swingTimer; // seconds left in the mallet's swing
-    bool gameOver;
-};
-
-// Put everything hol in its place, send every mole down, and reset
-void resetGame(Game &game)
-{
-    for (int i = 0; i < HOLE_COUNT; i++)
-    {
-        Hole &hole = game.holes[i];
-        int col = i % HOLE_COLS;
-        int row = i / HOLE_COLS;
-        hole.x = FIRST_HOLE_X + col * HOLE_GAP_X;
-        hole.y = FIRST_HOLE_Y + row * HOLE_GAP_Y;
-        hole.state = MoleState::Hidden;
-        hole.shown = 0.0f;
-        hole.timer = 0.0f;
-        hole.startTimer = 0.0f;
-        hole.facingLeft = false;
-    }
-    game.score = 0;
-    game.timeLeft = ROUND_TIME;
-    game.spawnTimer = START_SPAWN_GAP;
-    game.swingTimer = 0.0f;
-    game.gameOver = false;
-}
-
 // A number partway from a to b: a when t is 0, and b when t is 1
 /*lerp is short for linear interpolation, finds the number
 that's a fraction t on the way from a to b. When t is 0, the answer is a,
@@ -136,45 +89,6 @@ void spawnMole(Game &game)
     }
 }
 
-// Move one mole through its life: up, a wait (or a bonk), and down again
-void updateHole(Hole &hole, float delta, float upTime)
-{
-    switch (hole.state)
-    {
-    case MoleState::Hidden:
-        break;
-
-    case MoleState::Rising:
-        hole.shown += RISE_SPEED * delta;
-        if (hole.shown >= MOLE_MAX_SHOW)
-        {
-            hole.shown = MOLE_MAX_SHOW;
-            hole.state = MoleState::Up;
-            hole.timer = upTime;
-        }
-        break;
-    case MoleState::Up:
-    case MoleState::Bonked:
-        hole.timer -= delta;
-        if (hole.timer <= 0.0f)
-            hole.state = MoleState::Sinking;
-        break;
-
-    case MoleState::Sinking:
-        hole.shown -= RISE_SPEED * delta;
-        if (hole.shown <= 0.0f)
-        {
-            hole.shown = 0.0f;
-            hole.state = MoleState::Hidden;
-        }
-        break;
-    }
-    if (hole.startTimer > 0.0f)
-    {
-        hole.startTimer -= delta;
-    }
-}
-
 // Move the whole game on by one frame
 void updateGame(Game &game, float delta)
 {
@@ -188,7 +102,7 @@ void updateGame(Game &game, float delta)
 
     for (int i = 0; i < HOLE_COUNT; i++)
     {
-        updateHole(game.holes[i], delta, upTime);
+        game.holes[i].updateHole(delta, upTime);
     }
     if (game.gameOver)
     {
@@ -208,18 +122,6 @@ void updateGame(Game &game, float delta)
         game.spawnTimer = lerp(START_SPAWN_GAP, END_SPAWN_GAP, progress);
     }
 }
-
-// Where the showing part of a hole's mole is, on screen
-SDL_FRect moleRect(const Hole &hole)
-{
-    SDL_FRect rect;
-    rect.x = hole.x + MOLE_OFFSET_X;
-    rect.y = hole.y + MOLE_BASE_Y - hole.shown;
-    rect.w = MOLE_W;
-    rect.h = hole.shown;
-    return rect;
-}
-
 // Bonk the mole under the mallet, if there is one, and report a hit
 bool whack(Game &game, float mouseX, float mouseY)
 {
@@ -228,7 +130,7 @@ bool whack(Game &game, float mouseX, float mouseY)
     {
         Hole &hole = game.holes[i];
         bool hittable = hole.state == MoleState::Rising || hole.state == MoleState::Up;
-        SDL_FRect rect = moleRect(hole);
+        SDL_FRect rect = hole.moleRect();
         if (hittable && SDL_PointInRectFloat(&point, &rect))
         {
             hole.state = MoleState::Bonked;
@@ -326,8 +228,8 @@ void drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &hole)
     if (hole.shown > 0.0f)
     {
         // Just the top of the mole: the part that's out of the mole
-        SDL_FRect src = {0.0f, 0.0f, MOLE_W, hole.shown};
-        SDL_FRect dst = moleRect(hole);
+        SDL_FRect dst = hole.moleRect();
+        SDL_FRect src = {0.0f, 0.0f, dst.w, dst.h};
 
         bool bonked = hole.state == MoleState::Bonked;
         SDL_Texture *picture = bonked ? t.moleBonked.get() : t.mole.get();
@@ -395,7 +297,7 @@ int main(int argc, char *argv[])
     }
     // The whole game, in its starting state
     Game game{}; // creates the gam with every member set to zero
-    resetGame(game);
+    game.reset();
     updateTitle(window, game);
     SDL_HideCursor();
     Uint64 lastTime = SDL_GetTicks();
@@ -417,7 +319,7 @@ int main(int argc, char *argv[])
                 }
                 else if (event.key.key == SDLK_R && game.gameOver)
                 {
-                    resetGame(game);
+                    game.reset();
                     updateTitle(window, game);
                 }
             }
