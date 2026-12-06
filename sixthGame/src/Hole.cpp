@@ -10,7 +10,7 @@ namespace
 };
 // RiseSpeed: Pixels per second. going up and down
 // Move one mole through its life: up, a wait (or a bonk), and down again
-void Hole::updateHole(float delta, float upTime, float riseSpeed = 520.0f)
+void Hole::updateHole(float delta, float upTime, float risingSpeed)
 {
     switch (state)
     {
@@ -19,7 +19,7 @@ void Hole::updateHole(float delta, float upTime, float riseSpeed = 520.0f)
 
     case MoleState::Rising:
         // Calculate how long the mole stay up.
-        shown += riseSpeed * delta;
+        shown += risingSpeed * delta;
         // If the mole stays up too long, reset it.
         if (shown >= MOLE_MAX_SHOW)
         {
@@ -27,6 +27,7 @@ void Hole::updateHole(float delta, float upTime, float riseSpeed = 520.0f)
             state = MoleState::Rising;
             timer = upTime;
         }
+        break;
     // When the mole gets hit, it will remain for a short period and rise down.
     case MoleState::Up:
     case MoleState::Bonked:
@@ -37,8 +38,8 @@ void Hole::updateHole(float delta, float upTime, float riseSpeed = 520.0f)
         }
         break;
     case MoleState::Sinking:
-        shown -= riseSpeed * delta;
-        if (shown <= 0.0f)
+        shown -= risingSpeed * delta;
+        if (shown < 0.0f)
         {
             shown = 0.0f;
             state = MoleState::Hidden;
