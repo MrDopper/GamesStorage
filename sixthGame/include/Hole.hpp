@@ -1,5 +1,5 @@
 #pragma once
-
+#include <SDL3/SDL.h>
 // The five things a mole can be doing
 enum class MoleState
 {
@@ -19,4 +19,6 @@ struct Hole
     float timer = 0.0f;      // Seconds left while it's Up or Boned
     float startTimer = 0.0f; // second left on this hole's star
     bool facingLeft = true;  // true to draw the mole flipped
+    void updateHole(float delta, float upTime, float risingSpeed = 520.0f);
+    SDL_FRect moleRect() const;
 };
