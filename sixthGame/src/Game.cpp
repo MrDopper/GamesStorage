@@ -16,7 +16,7 @@ void Game::reset()
         // Reset the current element to the base variable
         hole = Hole{};
         int col = i % HOLE_COLS;
-        int row = i / HOLE_ROWS;
+        int row = i / HOLE_COLS;
         hole.x = FIRST_HOLE_X + col * HOLE_GAP_X;
         hole.y = FIRST_HOLE_Y + row * HOLE_GAP_Y;
         hole.facingLeft = false;
