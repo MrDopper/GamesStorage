@@ -21,20 +21,15 @@ const float MAX_DELTA = 0.1f; // The longest frame we'll allow, in seconds
 const float HOLE_W = 200.0f; // Giving pixels
 const float HOLE_H = 100.0f;
 
+// The moles, and the round
+const float START_UP_TIME = 1.2f; // how long a mole waits, at the start
+const float END_UP_TIME = 0.55;   // and by the end of the round
 
-// The moles, and the round  
-const float START_UP_TIME = 1.2f;   // how long a mole waits, at the start
-const float END_UP_TIME = 0.55;     // and by the end of the round
-
-const float END_SPAWN_GAP = 0.45f;  // and by the end
-const int SPAWN_TRIES = 10;         // random holes to try for a new mole
+const float END_SPAWN_GAP = 0.45f; // and by the end
 
 // Bonking, and the timers that a click starts
-const float BONK_TIME = 0.4f;  // how long a bonked mole stays dazed.
 const float FLASH_TIME = 0.1f; // How long it flashes red.
 const SDL_Color FLASH_TINT = {255, 120, 120, 255};
-const float SWING_TIME = 0.15f; // seconds for the mallet to swing back.
-const float STAR_TIME = 0.4f;   // seconds for a star to fade away.
 
 // The mallet, and the star that burst out of a bonked mole
 const float MALLET_SIZE = 128.0f;
@@ -58,90 +53,6 @@ const SDL_Color STRIP_COLOUR = {20, 50, 20, 110};    // SEE-through green
 const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
 const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
 const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
-
-// A number partway from a to b: a when t is 0, and b when t is 1
-/*lerp is short for linear interpolation, finds the number
-that's a fraction t on the way from a to b. When t is 0, the answer is a,
-and when it's 1, the answer is b.
-In between, b - a is the whole distance, t times that is the part
-of it we've convered, and adding a starts up from the right place.
-
-precondition: Halfway through the round
-lerp(1.2f, 0.55f, 0.5f) is 0.875, so the mole waits for 0.875 seconds
-*/
-float lerp(float a, float b, float t)
-{
-    return a + (b - a) * t;
-}
-
-// send a mole up out of a random empty hole, if one turns up quickly
-void spawnMole(Game &game)
-{
-    for (int attempt = 0; attempt < SPAWN_TRIES; attempt++)
-    {
-        Hole &hole = game.holes[SDL_rand(HOLE_COUNT)];
-        if (hole.state == MoleState::Hidden)
-        {
-            hole.state = MoleState::Rising;
-            hole.facingLeft = (SDL_rand(2) == 0);
-            return;
-        }
-    }
-}
-
-// Move the whole game on by one frame
-void updateGame(Game &game, float delta)
-{
-    if (game.swingTimer > 0.0f)
-    {
-        game.swingTimer -= delta;
-    }
-    // How far through the round we are: 0 at the start, and 1 at the end
-    float progress = 1.0f - game.timeLeft / ROUND_TIME;
-    float upTime = lerp(START_UP_TIME, END_UP_TIME, progress);
-
-    for (int i = 0; i < HOLE_COUNT; i++)
-    {
-        game.holes[i].updateHole(delta, upTime);
-    }
-    if (game.gameOver)
-    {
-        return; // The moles finish what they're doing, but no more come
-    }
-    game.timeLeft -= delta;
-    if (game.timeLeft <= 0.0f)
-    {
-        game.timeLeft = 0.0f;
-        game.gameOver = true;
-        return;
-    }
-    game.spawnTimer -= delta;
-    if (game.spawnTimer <= 0.0f)
-    {
-        spawnMole(game);
-        game.spawnTimer = lerp(START_SPAWN_GAP, END_SPAWN_GAP, progress);
-    }
-}
-// Bonk the mole under the mallet, if there is one, and report a hit
-bool whack(Game &game, float mouseX, float mouseY)
-{
-    SDL_FPoint point = {mouseX, mouseY};
-    for (int i = 0; i < HOLE_COUNT; i++)
-    {
-        Hole &hole = game.holes[i];
-        bool hittable = hole.state == MoleState::Rising || hole.state == MoleState::Up;
-        SDL_FRect rect = hole.moleRect();
-        if (hittable && SDL_PointInRectFloat(&point, &rect))
-        {
-            hole.state = MoleState::Bonked;
-            hole.timer = BONK_TIME;
-            hole.startTimer = STAR_TIME;
-            game.score++;
-            return true;
-        }
-    }
-    return false;
-}
 
 // Show the score in the title bar, and how to play again once time's up
 void updateTitle(SDL_Window *window, const Game &game)
@@ -325,11 +236,8 @@ int main(int argc, char *argv[])
             }
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             {
-                game.swingTimer = SWING_TIME;
-                if (!game.gameOver && whack(game, event.button.x, event.button.y))
-                {
-                    updateTitle(window, game);
-                }
+                game.whack(event.button.x, event.button.y);
+                updateTitle(window, game);
             }
         }
 
@@ -344,7 +252,7 @@ int main(int argc, char *argv[])
         }
         // MOve the game on by one frame
         bool wasOver = game.gameOver;
-        updateGame(game, delta);
+        game.updateGame(delta);
         if (game.gameOver != wasOver)
         {
             updateTitle(window, game); // the round has just ended

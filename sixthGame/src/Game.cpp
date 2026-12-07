@@ -6,6 +6,10 @@ namespace
     constexpr float FIRST_HOLE_Y = 176.0f;
     constexpr float HOLE_GAP_X = 230.0f;
     constexpr float HOLE_GAP_Y = 160.0f;
+    constexpr int SPAWN_TRIES = 10; // random holes to try for a new mole
+    // The moles, and the round
+    constexpr float START_UP_TIME = 1.2f; // how long a mole waits, at the start
+    constexpr float END_UP_TIME = 0.55f;  // and by the end of the round
 };
 void Game::reset()
 {
@@ -26,4 +30,87 @@ void Game::reset()
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
     gameOver = false;
+}
+
+void Game::updateGame(float delta)
+{
+    // Put the mallet on cooldown
+    if (swingTimer > 0.0f)
+    {
+        swingTimer -= delta;
+    }
+    // This will make the mole spawn faster when the game close to end
+    float progress = 1.0f - timeLeft / ROUND_TIME;
+    float upTime = lerp(START_UP_TIME, END_UP_TIME, progress);
+    for (int i = 0; i < HOLE_COUNT; i++)
+    {
+        holes[i].updateHole(delta, upTime);
+    }
+    // If the game isn't over continue
+    if (gameOver)
+    {
+        return;
+    }
+    timeLeft -= delta;
+    if (timeLeft <= 0.0f)
+    {
+        timeLeft = 0.0f;
+        gameOver = true;
+    }
+    spawnTimer -= delta;
+    if (spawnTimer <= 0.0f)
+    {
+        // When the wait times is up, start spawning moles
+        spawnMole();
+        spawnTimer = lerp(START_UP_TIME, END_UP_TIME, upTime);
+    }
+}
+
+void Game::spawnMole()
+{
+    for (int i = 0; i < SPAWN_TRIES; i++)
+    {
+        // Select a random hole for the mole
+        int index = SDL_rand(HOLE_COUNT);
+        // Random generate mole
+        Hole &hole = holes[index];
+        if (hole.state == MoleState::Hidden)
+        {
+            hole.state = MoleState::Rising;
+            hole.facingLeft = (SDL_rand(2) == 0);
+            return;
+        }
+    }
+}
+
+bool Game::whack(float mouseX, float mouseY)
+{
+    // Every click count as a swings, even a miss.
+    swingTimer = SWING_TIME;
+    // If the game hasn't ended yet.
+    if (gameOver)
+    {
+        return false;
+    }
+    SDL_FPoint point = {mouseX, mouseY};
+    for (int i = 0; i < HOLE_COUNT; i++)
+    {
+        Hole &hole = holes[i];
+        bool hittable =
+            hole.state == MoleState::Rising ||
+            hole.state == MoleState::Up;
+
+        SDL_FRect rect = hole.moleRect();
+        // Checking: whether the mallet hits the hitbox or not.
+        if (hittable && SDL_PointInRectFloat(&point, &rect))
+        {
+            hole.state = MoleState::Bonked;
+            hole.timer = BONK_TIME;
+            hole.startTimer = STAR_TIME;
+            score += 10;
+            return true;
+        }
+    }
+    score -= 10;
+    return false;
 }
