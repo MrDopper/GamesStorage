@@ -12,6 +12,7 @@ Libraries: SDL3, SDL3_Image
 #include "Texture.hpp"
 #include "Hole.hpp"
 #include "Game.hpp"
+#include "Rendering.hpp"
 #include <string>
 
 const int WINDOW_W = 800;
@@ -93,18 +94,11 @@ void drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mo
     }
     SDL_RenderTextureRotated(renderer, t.mallet.get(), nullptr, &dst, angle, &MALLET_PIVOT, SDL_FLIP_NONE);
 }
-
-// Fill a rectange with a colour
-void drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour)
-{
-    SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
-    SDL_RenderFillRect(renderer, &rect);
-}
 // The strip across the top: the tile on the left, and timer bar
 void drawHub(SDL_Renderer *renderer, const Texture &t, const Game &game)
 {
     SDL_FRect strip = {0.0f, 0.0f, static_cast<float>(WINDOW_W), STRIP_H};
-    drawRect(renderer, strip, STRIP_COLOUR);
+    Rendering::drawRect(renderer, strip, STRIP_COLOUR);
 
     float titleW = 0.0f;
     float titleH = 0.0f;
@@ -116,14 +110,14 @@ void drawHub(SDL_Renderer *renderer, const Texture &t, const Game &game)
 
     float fraction = game.timeLeft / ROUND_TIME; // 1 when full, 0 when empty
     SDL_FRect fill = {TIMER_BAR.x + BAR_INSET, TIMER_BAR.y + BAR_INSET, (TIMER_BAR.w - 2.0f * BAR_INSET) * fraction, TIMER_BAR.h - 2.0f * BAR_INSET};
-    drawRect(renderer, fill, BAR_COLOUR);
+    Rendering::drawRect(renderer, fill, BAR_COLOUR);
 }
 
 // Dim the whole field, and show the "Time's up!" banner in the middle
 void drawTimesUp(SDL_Renderer *renderer, const Texture &t)
 {
     SDL_FRect everything = {0.0f, 0.0f, static_cast<float>(WINDOW_W), static_cast<float>(WINDOW_H)};
-    drawRect(renderer, everything, DIM_COLOUR);
+    Rendering::drawRect(renderer, everything, DIM_COLOUR);
 
     float w = 0.0f;
     float h = 0.0f;
