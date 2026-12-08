@@ -27,8 +27,14 @@ if(APPLE)
             OUTPUT_STRIP_TRAILING_WHITESPACE
             RESULT_VARIABLE IMAGE_RESULT
         )
+        execute_process(
+            COMMAND "${BREW_EXECUTABLE}" --prefix sdl3_mixer
+            OUTPUT_VARIABLE MIXER_BREW
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE MIXER_RESULT
+        )
 
-        if(SDL3_RESULT EQUAL 0 AND IMAGE_RESULT EQUAL 0)
+        if(SDL3_RESULT EQUAL 0 AND IMAGE_RESULT EQUAL 0 AND MIXER_RESULT EQUAL 0)
             set(USE_BREW_SDL TRUE)
 
             find_package(SDL3 REQUIRED CONFIG
@@ -40,6 +46,10 @@ if(APPLE)
                 PATHS ${IMAGE_BREW}
                 NO_DEFAULT_PATH
             )
+            find_package(SDL3_mixer REQUIRED CONFIG
+                PATHS "${MIXER_BREW}"
+                NO_DEFAULT_PATH
+            )
         endif()
     endif()
 endif()
@@ -48,6 +58,7 @@ endif()
 if(NOT USE_BREW_SDL)
     find_package(SDL3 REQUIRED CONFIG)
     find_package(SDL3_image REQUIRED CONFIG)
+    find_package(SDL3_mixer REQUIRED CONFIG) 
 endif()
 
 # Source files
@@ -67,6 +78,7 @@ endif()
 target_link_libraries(game PRIVATE
     SDL3::SDL3
     SDL3_image::SDL3_image
+    SDL3_mixer::SDL3_mixer
 )
 
 #copy assets folder into the executable directory

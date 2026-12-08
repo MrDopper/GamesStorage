@@ -1,9 +1,43 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-
+// Tell the compiler these types exist.
+struct Hole;
+struct Texture;
+struct Game;
 // Fill a rectange with a colour
 namespace Rendering
 {
+    constexpr float HOLE_W = 200.0f; // Giving pixels
+    constexpr float HOLE_H = 100.0f;
+
+    constexpr float FLASH_TIME = 0.1f; //// How long it flashes red.
+    constexpr SDL_Color FLASH_TINT = {255, 120, 120, 255};
+
+    constexpr float STAR_SIZE = 96.0f;
+    constexpr float STAR_GROWTH = 0.5f; // how much bigger it grows
+    constexpr float STAR_Y = -40.0f;    // its center, from the hole's top
+
+    constexpr float MALLET_SIZE = 128.0f;
+    constexpr SDL_FPoint MALLET_HEAD = {44.0f, 44.0f}; // Estimate pixel image
+    const SDL_FPoint MALLET_PIVOT = {110.5f, 110.5f};
+    constexpr double SWING_ANGLE = -35.0; // degrees of tilt at the hint
+
+    constexpr float STRIP_H = 70.0f; // The strip across the top of the window, and the end of the round
+    constexpr float TITLE_X = 12.0f;
+    constexpr float TITLE_Y = 2.0f;
+    constexpr float TITLE_SCALE = 0.4;
+    constexpr float BAR_INSET = 4.0f;
+
+    const SDL_Color STRIP_COLOUR = {20, 50, 20, 110};    // SEE-through green
+    const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
+    const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
+    const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
     void drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour);
+    void drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &hole);                 // Draw one hole: its back, then its mole, then its front lip
+    void drawhub(SDL_Renderer *renderer, const Texture &t, const Game &game, float viewWidth); // The strip across the top: the tile on the left, and timer bar
+    void drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mouseY, float swingTimer);
+    void drawTimesUp(SDL_Renderer *renderer, const Texture &t, float viewWidth, float viewHeight); // Dim the whole field, and show the "Time's up!" banner in the middle
+    void drawStar(SDL_Renderer *renderer, const Texture &t, const Hole &hole);                     // Draw a hole's star, growing and fading as its timer runs down
+    void drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight);
 }
