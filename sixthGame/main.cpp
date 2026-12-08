@@ -13,6 +13,7 @@ Libraries: SDL3, SDL3_Image
 #include "Hole.hpp"
 #include "Game.hpp"
 #include "Rendering.hpp"
+#include "MusicPlayer.hpp"
 #include <string>
 
 const int WINDOW_W = 800;
@@ -71,6 +72,19 @@ int main(int argc, char *argv[])
     if (!loadTextures(renderer, textures))
     {
         destroyTextures(textures); // The ones that did load
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+    MusicPlayer music;
+
+    if (!music.load("assets/music/themeSong.mp3") || !music.play())
+    {
+        SDL_Log("Cannot start music: %s", SDL_GetError());
+
+        music.close();
+        destroyTextures(textures);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
         SDL_Quit();
@@ -151,6 +165,7 @@ int main(int argc, char *argv[])
         Rendering::drawFrame(renderer, textures, game, mouseX, mouseY, viewWidth, viewHeight);
         SDL_RenderPresent(renderer);
     }
+    music.close();
     destroyTextures(textures);
     SDL_DestroyWindow(window);
     SDL_DestroyRenderer(renderer);
