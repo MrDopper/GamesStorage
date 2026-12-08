@@ -1,0 +1,140 @@
+#include "Rendering.hpp"
+#include "Game.hpp"
+#include "Hole.hpp"
+#include "Texture.hpp"
+
+void Rendering::drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour)
+{
+    SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
+    SDL_RenderFillRect(renderer, &rect);
+}
+
+void Rendering::drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &hole)
+{
+    SDL_FRect holeRect = {hole.x, hole.y, HOLE_W, HOLE_H};
+    SDL_RenderTexture(renderer, t.holeBack.get(), nullptr, &holeRect);
+    if (hole.shown > 0.0f)
+    {
+        // Just the top of the mole: the part that's out of the mole
+        SDL_FRect dst = hole.moleRect();
+        SDL_FRect src = {0.0f,   // Start at the images's left edge
+                         0.0f,   // Start at the image's top edge.
+                         dst.w,  // copy this much image width
+                         dst.h}; // copy this much image height
+
+        bool bonked = hole.state == MoleState::Bonked;
+        SDL_Texture *picture = bonked ? t.moleBonked.get() : t.mole.get();
+        // Changing face
+        SDL_FlipMode flip = hole.facingLeft ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+        // A quick red flash, just after a hit
+        bool flashing = bonked && hole.timer > BONK_TIME - FLASH_TIME;
+        if (flashing)
+        {
+            SDL_SetTextureColorMod(picture, FLASH_TINT.r, FLASH_TINT.g, FLASH_TINT.b);
+        }
+        SDL_RenderTextureRotated(renderer, picture, &src, &dst, 0.0, nullptr, flip);
+        // Reset
+        if (flashing)
+        {
+            SDL_SetTextureColorMod(picture, 255, 255, 255);
+        }
+    }
+    SDL_RenderTexture(renderer, t.holeFront.get(), nullptr, &holeRect);
+}
+
+void Rendering::drawhub(SDL_Renderer *renderer, const Texture &t, const Game &game, float viewWidth)
+{
+    SDL_FRect strip = {0.0f, 0.0f, viewWidth, STRIP_H};
+    drawRect(renderer, strip, STRIP_COLOUR);
+
+    float titleW = 0.0f;
+    float titleH = 0.0f;
+    SDL_GetTextureSize(t.title.get(), &titleW, &titleH);
+    SDL_FRect titleRect = {TITLE_X, TITLE_Y, titleW * TITLE_SCALE, titleH * TITLE_SCALE};
+    SDL_RenderTexture(renderer, t.title.get(), nullptr, &titleRect);
+    SDL_SetRenderDrawColor(renderer, FRAME_COLOUR.r, FRAME_COLOUR.g, FRAME_COLOUR.b, FRAME_COLOUR.a);
+    SDL_FRect timeBar = {viewWidth - 330.0f, 24.0f, 300.0f, 22.0f};
+    SDL_RenderRect(renderer, &timeBar);
+    float fraction = game.timeLeft / ROUND_TIME;
+    SDL_FRect fill = {
+        timeBar.x + BAR_INSET,
+        timeBar.y + BAR_INSET,
+        (timeBar.w - 2.0f * BAR_INSET) * fraction,
+        timeBar.h - 2.0f * BAR_INSET};
+    drawRect(renderer, fill, BAR_COLOUR);
+}
+void Rendering::drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mouseY, float swingTimer)
+{
+    SDL_FRect dst = {
+        mouseX - MALLET_HEAD.x,
+        mouseY - MALLET_HEAD.y,
+        MALLET_SIZE,
+        MALLET_SIZE};
+
+    double angle = 0.0;
+    if (swingTimer > 0.0f)
+    {
+        angle = SWING_ANGLE * (swingTimer / SWING_TIME);
+    }
+    SDL_RenderTextureRotated(renderer, t.mallet.get(), nullptr, &dst, angle, &MALLET_PIVOT, SDL_FLIP_NONE);
+}
+
+void Rendering::drawTimesUp(SDL_Renderer *renderer, const Texture &t, float viewWidth, float viewHeight)
+{
+    SDL_FRect everything = {0.0f, 0.0f, viewWidth, viewHeight};
+    Rendering::drawRect(renderer, everything, DIM_COLOUR);
+
+    float w = 0.0f;
+    float h = 0.0f;
+    SDL_GetTextureSize(t.timesUp.get(), &w, &h);
+    SDL_FRect dst = {(viewWidth - w) / 2.0f, (viewHeight - h) / 2.0f, w, h};
+    SDL_RenderTexture(renderer, t.timesUp.get(), nullptr, &dst);
+}
+
+void Rendering::drawStar(SDL_Renderer *renderer, const Texture &t, const Hole &hole)
+{
+    if (hole.startTimer <= 0.0f)
+    {
+        return;
+    }
+    float life = hole.startTimer / STAR_TIME;
+    float size = STAR_SIZE * (1.0f + STAR_GROWTH * (1.0f - life));
+    float centerX = hole.x + HOLE_W / 2;
+    float centerY = hole.y + STAR_Y;
+    SDL_FRect dst = {
+        centerX - size / 2.0f,
+        centerY - size / 2.0f,
+        size,
+        size};
+    SDL_SetTextureAlphaMod(t.star.get(), static_cast<Uint8>(255.0f * life)); // Make the stars become transparent
+    SDL_RenderTexture(renderer, t.star.get(), nullptr, &dst);
+    SDL_SetTextureAlphaMod(t.star.get(), 255); // Reset the star
+}
+
+void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight)
+{
+    // Background
+    SDL_RenderTextureTiled(
+        renderer, t.grass.get(), nullptr, 1.0f, nullptr);
+
+    // Draw all holes before drawing their effects.
+    for (const Hole &hole : game.holes)
+    {
+        drawHole(renderer, t, hole);
+    }
+
+    for (const Hole &hole : game.holes)
+    {
+        drawStar(renderer, t, hole);
+    }
+
+    drawhub(renderer, t, game, viewWidth);
+
+    if (game.gameOver)
+    {
+        drawTimesUp(renderer, t, viewWidth, viewHeight);
+    }
+
+    // The cursor appears above the other layers.
+    drawMallet(renderer, t, mouseX, mouseY, game.swingTimer);
+}

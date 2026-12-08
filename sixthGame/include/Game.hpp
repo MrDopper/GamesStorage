@@ -4,8 +4,11 @@
 inline constexpr int HOLE_COLS = 3;
 inline constexpr int HOLE_ROWS = 3;
 inline constexpr int HOLE_COUNT = HOLE_COLS * HOLE_ROWS;
-inline constexpr float ROUND_TIME = 5.0f; // second in a round
+inline constexpr float ROUND_TIME = 5.0f;      // second in a round
 inline constexpr float START_SPAWN_GAP = 0.9f; // seconds between moles, at the start
+inline constexpr float BONK_TIME = 0.35f;      // how long a bonked mole stays dazed.
+inline constexpr float STAR_TIME = 0.35f;      // seconds for a star to fade away.
+inline constexpr float SWING_TIME = 0.15f;     // seconds for the mallet to swing back.
 struct Game
 {
 
@@ -18,4 +21,24 @@ struct Game
     // Put everything hol in its place, send every mole down, and reset
     void reset();
     void updateGame(float delta);
+    // send a mole up out of a random empty hole, if one turns up quickly
+    void spawnMole();
+    // A number partway from a to b: a when t is 0, and b when t is 1
+    /*lerp is short for linear interpolation, finds the number
+    that's a fraction t on the way from a to b. When t is 0, the answer is a,
+    and when it's 1, the answer is b.
+    In between, b - a is the whole distance, t times that is the part
+    of it we've convered, and adding a starts up from the right place.
+
+    precondition: Halfway through the round
+    lerp(1.2f, 0.55f, 0.5f) is 0.875, so the mole waits for 0.875 seconds
+    */
+    ///@brief use it to shorten the waiting time and spawning interval as the round progresses.
+    float lerp(float a, float b, float t)
+    {
+        return a + (b - a) * t;
+    }
+    // Bonk the mole under the mallet, if there is one, and report a hit
+    bool whack(float mouseX, float mouseY);
+    
 };
