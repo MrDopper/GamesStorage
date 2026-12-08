@@ -1,7 +1,7 @@
 # Credits
 
 ## Music
-- "[themeSong]" by **[Takugo Goto]** [LinkedIn](linkedin.com/in/tak-goto-234416442)
+- "[themeSong]" by **[Takuto Goto]** [LinkedIn](linkedin.com/in/tak-goto-234416442)
 
 Used with permission. © 2026 [Friend's name]. All rights reserved.
 The music is not covered by this project's code license and may not be
