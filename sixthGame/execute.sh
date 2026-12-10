@@ -1,3 +1,1 @@
-cd build
-
-./game
+./build/game
