@@ -5,6 +5,13 @@ MusicPlayer::~MusicPlayer()
     close();
 }
 
+int64_t MusicPlayer::positionMs() const
+{
+    int64_t frame = MIX_GetTrackPlaybackPosition(track); // Store
+
+    return MIX_TrackFramesToMS(track, frame);
+}
+
 bool MusicPlayer::initialize()
 {
     if (!MIX_Init())
@@ -76,6 +83,18 @@ bool MusicPlayer::play()
     }
 
     return MIX_PlayTrack(track, 0);
+}
+bool MusicPlayer::resume()
+{
+    return MIX_ResumeTrack(track);
+}
+bool MusicPlayer::isPlaying() const
+{
+    return MIX_TrackPlaying(track);
+}
+bool MusicPlayer::pause()
+{
+    return MIX_PauseTrack(track);
 }
 void MusicPlayer::close()
 {
