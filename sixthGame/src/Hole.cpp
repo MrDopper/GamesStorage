@@ -24,7 +24,7 @@ void Hole::updateHole(float delta, float upTime, float risingSpeed)
         if (shown >= MOLE_MAX_SHOW)
         {
             shown = MOLE_MAX_SHOW;
-            state = MoleState::Rising;
+            state = MoleState::Up;
             timer = upTime;
         }
         break;

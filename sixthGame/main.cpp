@@ -9,17 +9,17 @@ Libraries: SDL3, SDL3_Image
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
-#include "Texture.hpp"
-#include "Hole.hpp"
-#include "Game.hpp"
 #include "Rendering.hpp"
 #include "MusicPlayer.hpp"
+#include "Game.hpp"
+#include "Hole.hpp"
+#include "Texture.hpp"
 #include <string>
 
 const int WINDOW_W = 800;
 const int WINDOW_H = 600;
-const float MAX_DELTA = 0.1f; // The longest frame we'll allow, in seconds
-
+const float MAX_DELTA = 0.1f;   // The longest frame we'll allow, in seconds
+const int SWAP_TIME_MS = 42699; // After 42 seconds, the audio will switch to different one.
 // Show the score in the title bar, and how to play again once time's up
 void updateTitle(SDL_Window *window, const Game &game)
 {
@@ -77,8 +77,9 @@ int main(int argc, char *argv[])
         SDL_Quit();
         return 1;
     }
+    /*
     MusicPlayer music;
-
+    MusicPlayer background;
     if (!music.load("assets/music/themeSong.mp3") || !music.play())
     {
         SDL_Log("Cannot start music: %s", SDL_GetError());
@@ -90,6 +91,18 @@ int main(int argc, char *argv[])
         SDL_Quit();
         return 1;
     }
+    if (!background.load("assets/music/screenCrack.mp3"))
+    {
+        SDL_Log("Cannot start music: %s", SDL_GetError());
+
+        music.close();
+        destroyTextures(textures);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+    */
     // The whole game, in its starting state
     Game game{}; // creates the gam with every member set to zero
     game.reset();
@@ -98,6 +111,7 @@ int main(int argc, char *argv[])
     Uint64 lastTime = SDL_GetTicks();
     bool running = true;
     SDL_Event event;
+    bool swapped = false;
     while (running)
     {
         while (SDL_PollEvent(&event))
@@ -140,6 +154,20 @@ int main(int argc, char *argv[])
         }
         // MOve the game on by one frame
         bool wasOver = game.gameOver;
+        /*
+        if (!swapped && music.positionMs() >= SWAP_TIME_MS)
+        {
+            music.pause();
+            background.play();
+            swapped = true;
+        }
+        if (swapped == true && !background.isPlaying())
+        {
+            music.resume();
+        }
+
+        */
+
         game.updateGame(delta);
 
         if (game.gameOver != wasOver)
@@ -165,7 +193,8 @@ int main(int argc, char *argv[])
         Rendering::drawFrame(renderer, textures, game, mouseX, mouseY, viewWidth, viewHeight);
         SDL_RenderPresent(renderer);
     }
-    music.close();
+    // background.close();
+    // music.close();
     destroyTextures(textures);
     SDL_DestroyWindow(window);
     SDL_DestroyRenderer(renderer);

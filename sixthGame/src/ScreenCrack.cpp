@@ -5,12 +5,12 @@ void ScreenCrack::flash(float second)
     flashTime = second;
     flashLength = second;
 }
-float ScreenCrack::addCrack()
+void ScreenCrack::addCrack()
 {
     if (crack >= NUMBER_OF_CRACK)
     {
         return;
-    }
+    } 
     if (crack == 0)
     {
         leftCrack = 1.0f;
