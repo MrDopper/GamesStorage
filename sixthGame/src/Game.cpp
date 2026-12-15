@@ -29,6 +29,7 @@ void Game::reset()
     timeLeft = ROUND_TIME;
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
+    crack.reset();
     gameOver = false;
 }
 
@@ -56,6 +57,9 @@ void Game::updateGame(float delta)
     {
         timeLeft = 0.0f;
         gameOver = true;
+        crack.flash(ROUND_END_FLASH);
+        crack.addCrack(); //Add first crack on the left of the screen
+        return;
     }
     spawnTimer -= delta;
     if (spawnTimer <= 0.0f)
