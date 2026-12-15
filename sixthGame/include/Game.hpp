@@ -5,7 +5,7 @@
 inline constexpr int HOLE_COLS = 3;
 inline constexpr int HOLE_ROWS = 3;
 inline constexpr int HOLE_COUNT = HOLE_COLS * HOLE_ROWS;
-inline constexpr float ROUND_TIME = 46.0f;     // second in a round
+inline constexpr float ROUND_TIME = 5.0f;      // second in a round
 inline constexpr float START_SPAWN_GAP = 0.9f; // seconds between moles, at the start
 inline constexpr float BONK_TIME = 0.35f;      // how long a bonked mole stays dazed.
 inline constexpr float STAR_TIME = 0.35f;      // seconds for a star to fade away.
