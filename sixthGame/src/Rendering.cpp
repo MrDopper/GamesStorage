@@ -1,8 +1,8 @@
 #include "Rendering.hpp"
 #include "Game.hpp"
-#include "Hole.hpp"
 #include "Texture.hpp"
-
+#include "ScreenCrack.hpp"
+#include "Hole.hpp"
 void Rendering::drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour)
 {
     SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
@@ -111,6 +111,28 @@ void Rendering::drawStar(SDL_Renderer *renderer, const Texture &t, const Hole &h
     SDL_SetTextureAlphaMod(t.star.get(), 255); // Reset the star
 }
 
+void Rendering::drawCrackScreen(SDL_Renderer *renderer, const Texture &t, const ScreenCrack &crack, float viewWidth, float viewHeight)
+{
+    SDL_FRect screen = {0.0f, 0.0f, viewWidth, viewHeight};
+    if (crack.leftCrack > 0)
+    {
+        SDL_SetTextureAlphaMod(t.screenCrack.get(), static_cast<Uint8>(255.0f * crack.leftCrack));
+        SDL_RenderTexture(renderer, t.screenCrack.get(), nullptr, &screen);
+    }
+    if (crack.rightCrack > 0)
+    {
+        SDL_SetTextureAlphaMod(t.screenCrack.get(), static_cast<Uint8>(255.0f * crack.rightCrack));
+        SDL_RenderTextureRotated(renderer, t.screenCrack.get(), nullptr, &screen, 0.0, nullptr, SDL_FLIP_HORIZONTAL);
+    }
+    // Turn the flash then slowly turn it off
+    if (crack.flashAlpha() > 0)
+    {
+        SDL_Color flashBang = {255, 255, 255, static_cast<Uint8>(crack.flashAlpha() * 255)};
+        drawRect(renderer, screen, flashBang);
+    }
+    SDL_SetTextureAlphaMod(t.screenCrack.get(), 255);
+}
+
 void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight)
 {
     // Background
@@ -135,6 +157,7 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
         drawTimesUp(renderer, t, viewWidth, viewHeight);
     }
 
+    drawCrackScreen(renderer, t, game.crack, viewWidth, viewHeight);
     // The cursor appears above the other layers.
     drawMallet(renderer, t, mouseX, mouseY, game.swingTimer);
 }

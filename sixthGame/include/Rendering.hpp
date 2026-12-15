@@ -1,10 +1,12 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-// Tell the compiler these types exist.
+
+
 struct Hole;
 struct Texture;
 struct Game;
+struct ScreenCrack;
 // Fill a rectange with a colour
 namespace Rendering
 {
@@ -12,7 +14,7 @@ namespace Rendering
     constexpr float HOLE_H = 100.0f;
 
     constexpr float FLASH_TIME = 0.1f; //// How long it flashes red.
-    constexpr SDL_Color FLASH_TINT = {255, 120, 120, 255};
+    constexpr SDL_Color FLASH_TINT = {255, 120, 120, 255}; 
 
     constexpr float STAR_SIZE = 96.0f;
     constexpr float STAR_GROWTH = 0.5f; // how much bigger it grows
@@ -39,5 +41,6 @@ namespace Rendering
     void drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mouseY, float swingTimer);
     void drawTimesUp(SDL_Renderer *renderer, const Texture &t, float viewWidth, float viewHeight); // Dim the whole field, and show the "Time's up!" banner in the middle
     void drawStar(SDL_Renderer *renderer, const Texture &t, const Hole &hole);                     // Draw a hole's star, growing and fading as its timer runs down
+    void drawCrackScreen(SDL_Renderer *renderer, const Texture &t, const ScreenCrack &crack, float viewWidth, float viewHeight);
     void drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight);
 }
