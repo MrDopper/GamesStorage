@@ -1,5 +1,4 @@
 #include "Game.hpp"
-
 namespace
 {
     constexpr float FIRST_HOLE_X = 70.0f;
@@ -9,7 +8,7 @@ namespace
     constexpr int SPAWN_TRIES = 10; // random holes to try for a new mole
     // The moles, and the round
     constexpr float START_UP_TIME = 1.2f; // how long a mole waits, at the start
-    constexpr float END_UP_TIME = 0.55f;  // and by the end of the round
+    constexpr float END_UP_TIME = 0.45f;  // and by the end of the round
 };
 void Game::reset()
 {
@@ -30,11 +29,13 @@ void Game::reset()
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
     crack.reset();
-    gameOver = false;
+    phaseTime = 0.0f;
+    phase = Phase::Whacking;
 }
 
 void Game::updateGame(float delta)
 {
+    phaseTime += delta; // tell the compiler how long the first phase last
     // Put the mallet on cooldown
     if (swingTimer > 0.0f)
     {
@@ -50,8 +51,8 @@ void Game::updateGame(float delta)
     {
         holes[i].updateHole(delta, upTime);
     }
-    // If the game isn't over continue
-    if (gameOver)
+    // If first phase ends, return.
+    if (phase != Phase::Whacking)
     {
         return;
     }
@@ -59,7 +60,7 @@ void Game::updateGame(float delta)
     if (timeLeft <= 0.0f)
     {
         timeLeft = 0.0f;
-        gameOver = true;
+        phase = Phase::BossIntro;
         crack.flash(ROUND_END_FLASH);
         crack.addCrack(); // Add first crack on the left of the screen
         return;
@@ -95,7 +96,7 @@ bool Game::whack(float mouseX, float mouseY)
     // Every click count as a swings, even a miss.
     swingTimer = SWING_TIME;
     // If the game hasn't ended yet.
-    if (gameOver)
+    if (phase != Phase::Whacking)
     {
         return false;
     }

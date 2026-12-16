@@ -152,7 +152,7 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
 
     drawhub(renderer, t, game, viewWidth);
 
-    if (game.gameOver)
+    if (game.phase != Phase::Whacking)
     {
         drawTimesUp(renderer, t, viewWidth, viewHeight);
     }
@@ -160,4 +160,13 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
     drawCrackScreen(renderer, t, game.crack, viewWidth, viewHeight);
     // The cursor appears above the other layers.
     drawMallet(renderer, t, mouseX, mouseY, game.swingTimer);
+}
+
+void Rendering::updateTitle(SDL_Window *window, const Game &game)
+{
+    std::string title = "Whack-a-mole      Score:" + std::to_string(game.score);
+    if(game.phase == Phase::Loss || game.phase == Phase::Won){
+        title += "      (Press R to play again)";
+    }
+    SDL_SetWindowTitle(window, title.c_str());
 }

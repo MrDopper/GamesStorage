@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SDL3/SDL.h>
-
+#include <string>
 
 struct Hole;
 struct Texture;
@@ -14,7 +14,7 @@ namespace Rendering
     constexpr float HOLE_H = 100.0f;
 
     constexpr float FLASH_TIME = 0.1f; //// How long it flashes red.
-    constexpr SDL_Color FLASH_TINT = {255, 120, 120, 255}; 
+    constexpr SDL_Color FLASH_TINT = {255, 120, 120, 255};
 
     constexpr float STAR_SIZE = 96.0f;
     constexpr float STAR_GROWTH = 0.5f; // how much bigger it grows
@@ -34,6 +34,7 @@ namespace Rendering
     const SDL_Color STRIP_COLOUR = {20, 50, 20, 110};    // SEE-through green
     const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
     const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
+    const SDL_Color LOW_HEALTH = {255, 0, 0, 255};       // Low on health
     const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
     void drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour);
     void drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &hole);                 // Draw one hole: its back, then its mole, then its front lip
@@ -43,4 +44,5 @@ namespace Rendering
     void drawStar(SDL_Renderer *renderer, const Texture &t, const Hole &hole);                     // Draw a hole's star, growing and fading as its timer runs down
     void drawCrackScreen(SDL_Renderer *renderer, const Texture &t, const ScreenCrack &crack, float viewWidth, float viewHeight);
     void drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight);
+    void updateTitle(SDL_Window *window, const Game &game); // Show the score in the title bar, and how to play again once time's up
 }

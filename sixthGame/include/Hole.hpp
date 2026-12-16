@@ -9,6 +9,13 @@ enum class MoleState
     Bonked,
     Sinking
 };
+enum class Phase{
+    Whacking, 
+    BossIntro,
+    BossFight,
+    Won, 
+    Loss
+};
 // One hole, and the mole that lives in it
 struct Hole
 {

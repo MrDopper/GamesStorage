@@ -20,17 +20,6 @@ const int WINDOW_W = 800;
 const int WINDOW_H = 600;
 const float MAX_DELTA = 0.1f;   // The longest frame we'll allow, in seconds
 const int SWAP_TIME_MS = 42699; // After 42 seconds, the audio will switch to different one.
-// Show the score in the title bar, and how to play again once time's up
-void updateTitle(SDL_Window *window, const Game &game)
-{
-    std::string title = "Whack-a-Mole   Score: " + std::to_string(game.score);
-    if (game.gameOver)
-    {
-        title += "   (Press R to play again)";
-    }
-    SDL_SetWindowTitle(window, title.c_str());
-}
-
 int main(int argc, char *argv[])
 {
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -106,7 +95,7 @@ int main(int argc, char *argv[])
     // The whole game, in its starting state
     Game game{}; // creates the gam with every member set to zero
     game.reset();
-    updateTitle(window, game);
+    Rendering::updateTitle(window, game);
     SDL_HideCursor();
     Uint64 lastTime = SDL_GetTicks();
     bool running = true;
@@ -126,16 +115,16 @@ int main(int argc, char *argv[])
                 {
                     running = false;
                 }
-                else if (event.key.key == SDLK_R && game.gameOver)
+                else if (event.key.key == SDLK_R && game.phase == Phase::Loss || game.phase == Phase::Won)
                 {
                     game.reset();
-                    updateTitle(window, game);
+                    Rendering::updateTitle(window, game);
                 }
             }
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT)
             {
                 game.whack(event.button.x, event.button.y);
-                updateTitle(window, game); // Both hits and misses can change the score.
+                Rendering::updateTitle(window, game); // Both hits and misses can change the score.
             }
         }
         if (!running)
@@ -152,8 +141,7 @@ int main(int argc, char *argv[])
             // Capped it.
             delta = MAX_DELTA;
         }
-        // MOve the game on by one frame
-        bool wasOver = game.gameOver;
+
         /*
         if (!swapped && music.positionMs() >= SWAP_TIME_MS)
         {
@@ -170,9 +158,9 @@ int main(int argc, char *argv[])
 
         game.updateGame(delta);
 
-        if (game.gameOver != wasOver)
+        if (game.phase != Phase::Whacking)
         {
-            updateTitle(window, game); // the round has just ended
+            Rendering::updateTitle(window, game); // the round has just ended
         }
         // Read the drawing dimensions for this frame.
         int outputWidth = 0;

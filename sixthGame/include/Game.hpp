@@ -19,7 +19,8 @@ struct Game
     float timeLeft = 0.0f;
     float spawnTimer = 0.0f; // seconds until the next mole comes up
     float swingTimer = 0.0f; // seconds left in the mallet's swing
-    bool gameOver = false;
+    float phaseTime = 0.0f;
+    Phase phase = Phase::Whacking;
     ScreenCrack crack{};
     // Put everything hol in its place, send every mole down, and reset
     void reset();
