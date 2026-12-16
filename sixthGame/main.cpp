@@ -115,7 +115,7 @@ int main(int argc, char *argv[])
                 {
                     running = false;
                 }
-                else if (event.key.key == SDLK_R && game.phase == Phase::Loss || game.phase == Phase::Won)
+                else if (event.key.key == SDLK_R && game.isOver())
                 {
                     game.reset();
                     Rendering::updateTitle(window, game);
@@ -141,7 +141,8 @@ int main(int argc, char *argv[])
             // Capped it.
             delta = MAX_DELTA;
         }
-
+        // Store the previous stage
+        Phase oldPhase = game.phase;
         /*
         if (!swapped && music.positionMs() >= SWAP_TIME_MS)
         {
@@ -158,7 +159,7 @@ int main(int argc, char *argv[])
 
         game.updateGame(delta);
 
-        if (game.phase != Phase::Whacking)
+        if (game.phase != oldPhase)
         {
             Rendering::updateTitle(window, game); // the round has just ended
         }

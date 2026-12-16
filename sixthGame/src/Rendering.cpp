@@ -165,7 +165,8 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
 void Rendering::updateTitle(SDL_Window *window, const Game &game)
 {
     std::string title = "Whack-a-mole      Score:" + std::to_string(game.score);
-    if(game.phase == Phase::Loss || game.phase == Phase::Won){
+    if (game.isOver())
+    {
         title += "      (Press R to play again)";
     }
     SDL_SetWindowTitle(window, title.c_str());

@@ -120,5 +120,15 @@ bool Game::whack(float mouseX, float mouseY)
         }
     }
     score -= 10;
+    //If the player keep losing point and the point reaches negative the game ends.
+    if (score < 0)
+    {
+        phase = Phase::Loss;
+    }
     return false;
+}
+// Return the final stage of the game
+bool Game::isOver() const
+{
+    return phase == Phase::Loss || phase == Phase::Won;
 }

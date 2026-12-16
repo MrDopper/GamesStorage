@@ -44,4 +44,5 @@ struct Game
     }
     // Bonk the mole under the mallet, if there is one, and report a hit
     bool whack(float mouseX, float mouseY);
+    bool isOver() const; //Read only
 };
