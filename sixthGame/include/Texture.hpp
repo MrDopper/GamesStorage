@@ -25,6 +25,7 @@ struct Texture
     texturePtr moleBonked{};
     texturePtr timesUp{};
     texturePtr title{};
+    texturePtr screenCrack{};
 };
 // Checking if the texture is loadable
 bool loadTextures(SDL_Renderer *renderer, Texture &t);

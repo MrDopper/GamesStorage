@@ -12,6 +12,13 @@ int64_t MusicPlayer::positionMs() const
     return MIX_TrackFramesToMS(track, frame);
 }
 
+int32_t MusicPlayer::swapTime(const float tempo, float atTime)
+{
+    float beat = BEATPERMINUTE / tempo;
+    float beat_per_bar = beat * BAR;
+    float numBar = atTime / beat_per_bar;
+    return 32 + numBar * beat_per_bar;
+}
 bool MusicPlayer::initialize()
 {
     if (!MIX_Init())

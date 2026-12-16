@@ -29,6 +29,7 @@ void Game::reset()
     timeLeft = ROUND_TIME;
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
+    crack.reset();
     gameOver = false;
 }
 
@@ -39,6 +40,9 @@ void Game::updateGame(float delta)
     {
         swingTimer -= delta;
     }
+    // Fade the flash and the crack, during the round and after it
+    crack.update(delta);
+
     // This will make the mole spawn faster when the game close to end
     float progress = 1.0f - timeLeft / ROUND_TIME;
     float upTime = lerp(START_UP_TIME, END_UP_TIME, progress);
@@ -56,6 +60,9 @@ void Game::updateGame(float delta)
     {
         timeLeft = 0.0f;
         gameOver = true;
+        crack.flash(ROUND_END_FLASH);
+        crack.addCrack(); // Add first crack on the left of the screen
+        return;
     }
     spawnTimer -= delta;
     if (spawnTimer <= 0.0f)

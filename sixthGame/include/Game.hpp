@@ -1,5 +1,6 @@
 #pragma once
 #include "Hole.hpp"
+#include "ScreenCrack.hpp"
 // Use incline to make the object becomes one shared game setting
 inline constexpr int HOLE_COLS = 3;
 inline constexpr int HOLE_ROWS = 3;
@@ -9,6 +10,7 @@ inline constexpr float START_SPAWN_GAP = 0.9f; // seconds between moles, at the 
 inline constexpr float BONK_TIME = 0.35f;      // how long a bonked mole stays dazed.
 inline constexpr float STAR_TIME = 0.35f;      // seconds for a star to fade away.
 inline constexpr float SWING_TIME = 0.15f;     // seconds for the mallet to swing back.
+inline constexpr float ROUND_END_FLASH = 1.5;  // seconds of white flash when time's up
 struct Game
 {
 
@@ -18,6 +20,7 @@ struct Game
     float spawnTimer = 0.0f; // seconds until the next mole comes up
     float swingTimer = 0.0f; // seconds left in the mallet's swing
     bool gameOver = false;
+    ScreenCrack crack{};
     // Put everything hol in its place, send every mole down, and reset
     void reset();
     void updateGame(float delta);
@@ -40,5 +43,4 @@ struct Game
     }
     // Bonk the mole under the mallet, if there is one, and report a hit
     bool whack(float mouseX, float mouseY);
-    
 };

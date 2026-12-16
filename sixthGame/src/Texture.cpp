@@ -28,7 +28,10 @@ bool loadTextures(SDL_Renderer *renderer, Texture &t)
     t.star = loadTexture(renderer, "assets/star.png");
     t.title = loadTexture(renderer, "assets/title.png");
     t.timesUp = loadTexture(renderer, "assets/timesUp.png");
-    return t.grass && t.holeFront && t.holeBack && t.mole && t.mallet && t.moleBonked && t.star && t.title && t.timesUp;
+    t.screenCrack = loadTexture(renderer, "assets/screen_crack.png");
+    return t.grass && t.holeFront && t.holeBack &&
+    t.mole && t.mallet && t.moleBonked && t.star &&
+    t.title && t.timesUp && t.screenCrack;
 }
 
 void destroyTextures(Texture &textures)

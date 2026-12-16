@@ -18,9 +18,13 @@ public:
     MusicPlayer(const MusicPlayer &) = delete;            // MusicPlayer a = b;
     MusicPlayer &operator=(const MusicPlayer &) = delete; // a = b;
     int64_t positionMs() const;                           // Tracking position of beat per frame
+    int32_t swapTime(const float tempo, float atTime);
+    float calculateSongTempo();
 private:
     bool initialize();
     MIX_Audio *audio = nullptr;
     MIX_Mixer *mixer = nullptr;
     MIX_Track *track = nullptr;
+    const u_int32_t BEATPERMINUTE= 60000; //in miliseconds
+    const u_int8_t BAR = 4;
 };
