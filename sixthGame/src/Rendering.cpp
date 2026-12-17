@@ -154,7 +154,8 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
 
     if (game.phase != Phase::Whacking)
     {
-        drawTimesUp(renderer, t, viewWidth, viewHeight);
+        // drawTimesUp(renderer, t, viewWidth, viewHeight);
+        drawBoss(renderer, t, game.king);
     }
 
     drawCrackScreen(renderer, t, game.crack, viewWidth, viewHeight);
@@ -170,4 +171,17 @@ void Rendering::updateTitle(SDL_Window *window, const Game &game)
         title += "      (Press R to play again)";
     }
     SDL_SetWindowTitle(window, title.c_str());
+}
+
+void Rendering::drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &boss)
+{
+    SDL_FRect holeRect = {boss.HOLE_X, boss.HOLE_Y, BOSS_HOLE_W, BOSS_HOLE_H};
+    SDL_RenderTexture(renderer, t.holeBack.get(), nullptr, &holeRect);
+    if (boss.shown > 0)
+    {
+        SDL_FRect dst = boss.king();
+        SDL_FRect src = {0.0f, 0.0f, dst.w, dst.h};
+        SDL_RenderTexture(renderer, t.bossIdle.get(), &src, &dst);
+    }
+    SDL_RenderTexture(renderer, t.holeFront.get(), nullptr, &holeRect);
 }

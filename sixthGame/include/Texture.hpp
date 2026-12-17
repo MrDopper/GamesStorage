@@ -26,6 +26,12 @@ struct Texture
     texturePtr timesUp{};
     texturePtr title{};
     texturePtr screenCrack{};
+    texturePtr bossRoar{};
+    texturePtr bossIdle{};
+    texturePtr bossStun{};
+    texturePtr bossHurt{};
+    texturePtr bossDefeat{};
+    texturePtr bossBeat{};
 };
 // Checking if the texture is loadable
 bool loadTextures(SDL_Renderer *renderer, Texture &t);

@@ -1,12 +1,14 @@
 #pragma once
 
 #include <SDL3/SDL.h>
+#include "Hole.hpp"
+#include "Texture.hpp"
+#include "Game.hpp"
+#include "Boss.hpp"
+#include "ScreenCrack.hpp"
 #include <string>
 
-struct Hole;
-struct Texture;
-struct Game;
-struct ScreenCrack;
+
 // Fill a rectange with a colour
 namespace Rendering
 {
@@ -46,4 +48,5 @@ namespace Rendering
     void drawCrackScreen(SDL_Renderer *renderer, const Texture &t, const ScreenCrack &crack, float viewWidth, float viewHeight);
     void drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight);
     void updateTitle(SDL_Window *window, const Game &game); // Show the score in the title bar, and how to play again once time's up
+    void drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &boss);
 }
