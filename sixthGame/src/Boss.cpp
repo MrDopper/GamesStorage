@@ -15,19 +15,18 @@ void Boss::update(float delta)
         }
         break;
     case MoleState::Up:
-        break;
-    default:
-        SDL_Log("Cannot identify King's stage");
-        break;
+    case MoleState::Bonked:
+    case MoleState::Sinking:
+        break; // the fight and his defeat come later
     }
 }
 
-SDL_FRect Boss::king() const
+SDL_FRect Boss::kingRect() const
 {
-    return {x + KING_OFFSET_X,
-            y + KING_OFFSET_Y - shown,
-            KING_W,
-            shown};
+    return {HOLE_X + KING_OFFSET_X,         // x
+            HOLE_Y + KING_OFFSET_Y - shown, // y
+            KING_W,                         // width
+            shown};                         // visible height
 }
 
 void Boss::startRising()

@@ -29,6 +29,7 @@ void Game::reset()
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
     crack.reset();
+    king = Boss{}; // back in his hole
     phaseTime = 0.0f;
     phase = Phase::Whacking;
 }
@@ -79,6 +80,7 @@ void Game::updateRound(float delta)
     {
         timeLeft = 0.0f;
         phase = Phase::BossIntro;
+        phaseTime = 0.0f; // start the intro's stopwatch from zero
         crack.flash(ROUND_END_FLASH);
         crack.addCrack(); // Add first crack on the left of the screen
         return;
@@ -103,6 +105,7 @@ void Game::updateIntro(float delta)
     if (king.state == MoleState::Up)
     {
         phase = Phase::BossFight;
+        phaseTime = 0.0f;
     }
 }
 
@@ -158,6 +161,14 @@ bool Game::whack(float mouseX, float mouseY)
     }
     return false;
 }
+// True once the King's hole has appeared: not during the round,
+// and not in the first seconds of the intro while the last moles sink
+bool Game::bossLayout() const
+{
+    return phase != Phase::Whacking &&
+           !(phase == Phase::BossIntro && phaseTime < KING_START);
+}
+
 // Return the final stage of the game
 bool Game::isOver() const
 {

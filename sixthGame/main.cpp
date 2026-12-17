@@ -185,8 +185,8 @@ int main(int argc, char *argv[])
     // background.close();
     // music.close();
     destroyTextures(textures);
-    SDL_DestroyWindow(window);
     SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
     SDL_Quit();
     return 0;
 }

@@ -13,6 +13,8 @@ inline constexpr float STAR_TIME = 0.35f;      // seconds for a star to fade awa
 inline constexpr float SWING_TIME = 0.15f;     // seconds for the mallet to swing back.
 inline constexpr float ROUND_END_FLASH = 1.5;  // seconds of white flash when time's up
 inline constexpr float KING_START = 2.0f; // The king rises up 2 seconds after the first phase ends.
+inline constexpr float TIMES_UP_SHOW = 1.6f;      // seconds the "Time's up!" banner stays
+inline constexpr int BOSS_HOLES[] = {0, 2, 3, 5}; // the small holes that stay for the fight
 struct Game
 {
 
@@ -50,4 +52,5 @@ struct Game
     bool isOver() const; // Read only
     void updateIntro(float delta);
     void updateRound(float delta);
+    bool bossLayout() const; // true once the King's hole has appeared
 };

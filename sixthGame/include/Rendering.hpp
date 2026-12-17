@@ -14,8 +14,6 @@ namespace Rendering
 {
     constexpr float HOLE_W = 200.0f; // Giving pixels
     constexpr float HOLE_H = 100.0f;
-    constexpr float BOSS_HOLE_W = HOLE_W * 2;
-    constexpr float BOSS_HOLE_H = HOLE_H * 2;
     constexpr float FLASH_TIME = 0.1f; //// How long it flashes red.
     constexpr SDL_Color FLASH_TINT = {255, 120, 120, 255};
 

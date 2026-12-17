@@ -140,9 +140,22 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
         renderer, t.grass.get(), nullptr, 1.0f, nullptr);
 
     // Draw all holes before drawing their effects.
-    for (const Hole &hole : game.holes)
+    if (game.bossLayout())
     {
-        drawHole(renderer, t, hole);
+        // Only the holes that stay, then the King in the middle
+        for (int i : BOSS_HOLES)
+        {
+            drawHole(renderer, t, game.holes[i]);
+        }
+        drawBoss(renderer, t, game.king);
+    }
+    else
+    {
+        // The normal round: every hole
+        for (const Hole &hole : game.holes)
+        {
+            drawHole(renderer, t, hole);
+        }
     }
 
     for (const Hole &hole : game.holes)
@@ -152,10 +165,10 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
 
     drawhub(renderer, t, game, viewWidth);
 
-    if (game.phase != Phase::Whacking)
+    // "Time's up!" shows for the first moments of the intro, then gets out of the King's way
+    if (game.phase == Phase::BossIntro && game.phaseTime < TIMES_UP_SHOW)
     {
-        // drawTimesUp(renderer, t, viewWidth, viewHeight);
-        drawBoss(renderer, t, game.king);
+        drawTimesUp(renderer, t, viewWidth, viewHeight);
     }
 
     drawCrackScreen(renderer, t, game.crack, viewWidth, viewHeight);
@@ -175,11 +188,11 @@ void Rendering::updateTitle(SDL_Window *window, const Game &game)
 
 void Rendering::drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &boss)
 {
-    SDL_FRect holeRect = {boss.HOLE_X, boss.HOLE_Y, BOSS_HOLE_W, BOSS_HOLE_H};
+    SDL_FRect holeRect = {Boss::HOLE_X, Boss::HOLE_Y, Boss::HOLE_W, Boss::HOLE_H};
     SDL_RenderTexture(renderer, t.holeBack.get(), nullptr, &holeRect);
     if (boss.shown > 0)
     {
-        SDL_FRect dst = boss.king();
+        SDL_FRect dst = boss.kingRect();
         SDL_FRect src = {0.0f, 0.0f, dst.w, dst.h};
         SDL_RenderTexture(renderer, t.bossIdle.get(), &src, &dst);
     }
