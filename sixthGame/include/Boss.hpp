@@ -12,5 +12,6 @@ struct Boss
     float x = 0, y = 0;
     MoleState state = MoleState::Hidden;
     SDL_FRect king() const;
+    void startRising();
     void update(float delta);
 };

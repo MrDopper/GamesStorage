@@ -51,11 +51,29 @@ void Game::updateGame(float delta)
     {
         holes[i].updateHole(delta, upTime);
     }
-    // If first phase ends, return.
-    if (phase != Phase::Whacking)
+
+    switch (phase)
     {
+    case Phase::Whacking:
+        updateRound(delta);
+        break;
+    case Phase::BossIntro:
+        updateIntro(delta);
+        break;
+    case Phase::BossFight:
+        break;
+    case Phase::Won:
+    case Phase::Loss:
         return;
     }
+    // If first phase ends, return.
+    // if (phase != Phase::Whacking)
+    // {
+    //     return;
+    // }
+}
+void Game::updateRound(float delta)
+{
     timeLeft -= delta;
     if (timeLeft <= 0.0f)
     {
@@ -70,7 +88,21 @@ void Game::updateGame(float delta)
     {
         // When the wait times is up, start spawning moles
         spawnMole();
-        spawnTimer = lerp(START_UP_TIME, END_UP_TIME, upTime);
+        float progress = 1.0f - timeLeft / ROUND_TIME;
+        spawnTimer = lerp(START_SPAWN_GAP, END_UP_TIME, progress);
+    }
+}
+void Game::updateIntro(float delta)
+{
+    // Slowly rising
+    if (phaseTime >= KING_START)
+    {
+        king.startRising();
+    }
+    king.update(delta);
+    if (king.state == MoleState::Up)
+    {
+        phase = Phase::BossFight;
     }
 }
 
@@ -90,7 +122,6 @@ void Game::spawnMole()
         }
     }
 }
-
 bool Game::whack(float mouseX, float mouseY)
 {
     // Every click count as a swings, even a miss.
@@ -120,7 +151,7 @@ bool Game::whack(float mouseX, float mouseY)
         }
     }
     score -= 10;
-    //If the player keep losing point and the point reaches negative the game ends.
+    // If the player keep losing point and the point reaches negative the game ends.
     if (score < 0)
     {
         phase = Phase::Loss;

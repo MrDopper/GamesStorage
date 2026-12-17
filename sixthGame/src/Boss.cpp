@@ -29,3 +29,11 @@ SDL_FRect Boss::king() const
             KING_W,
             shown};
 }
+
+void Boss::startRising()
+{
+    if (state == MoleState::Hidden)
+    {
+        state = MoleState::Rising;
+    }
+}
