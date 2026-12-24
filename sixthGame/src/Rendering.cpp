@@ -185,6 +185,27 @@ void Rendering::updateTitle(SDL_Window *window, const Game &game)
     }
     SDL_SetWindowTitle(window, title.c_str());
 }
+// The picture for each of the King's poses
+// This function is private and only available inside rendering.cpp
+static SDL_Texture *kingPicture(const Texture &t, KingPose pose)
+{
+    switch (pose)
+    {
+    case KingPose::Angry:
+        return t.bossRoar.get();
+    case KingPose::Beat:
+        return t.bossBeat.get();
+    case KingPose::Idle:
+        return t.bossIdle.get();
+    case KingPose::Stunned:
+        return t.bossStun.get();
+    case KingPose::Hurt:
+        return t.bossHurt.get();
+    case KingPose::Defeated:
+        return t.bossDefeat.get();
+    }
+    return t.bossIdle.get(); // Never reach but better to be safe than sorry
+}
 
 void Rendering::drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &boss)
 {
@@ -194,7 +215,7 @@ void Rendering::drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &b
     {
         SDL_FRect dst = boss.kingRect();
         SDL_FRect src = {0.0f, 0.0f, dst.w, dst.h};
-        SDL_RenderTexture(renderer, t.bossIdle.get(), &src, &dst);
+        SDL_RenderTexture(renderer, kingPicture(t, boss.pose), &src, &dst);
     }
     SDL_RenderTexture(renderer, t.holeFront.get(), nullptr, &holeRect);
 }

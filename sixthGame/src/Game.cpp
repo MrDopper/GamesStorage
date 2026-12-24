@@ -1,4 +1,5 @@
 #include "Game.hpp"
+#include <cmath>
 namespace
 {
     constexpr float FIRST_HOLE_X = 70.0f;
@@ -62,6 +63,7 @@ void Game::updateGame(float delta)
         updateIntro(delta);
         break;
     case Phase::BossFight:
+        updateFight(delta);
         break;
     case Phase::Won:
     case Phase::Loss:
@@ -94,8 +96,28 @@ void Game::updateRound(float delta)
         spawnTimer = lerp(START_SPAWN_GAP, END_UP_TIME, progress);
     }
 }
+void Game::updateFight(float delta)
+{
+    spawnTimer -= delta;
+    if (spawnTimer <= 0.0f)
+    {
+        spawnMole();
+        spawnTimer = SPAWN_GAP;
+    }
+    float beats = phaseTime / BEAT_TIME;         // how many beats since the fight began
+    float beatPhase = beats - std::floor(beats); // How far is this beat
+    if (beatPhase < BEAT_POSE)
+    {
+        king.pose = KingPose::Beat; // Right on beat
+    }
+    else
+    {
+        king.pose = KingPose::Idle; // the rest of the beat
+    }
+}
 void Game::updateIntro(float delta)
 {
+    king.pose = KingPose::Angry;
     // Slowly rising
     if (phaseTime >= KING_START)
     {
@@ -106,6 +128,7 @@ void Game::updateIntro(float delta)
     {
         phase = Phase::BossFight;
         phaseTime = 0.0f;
+        spawnTimer = SPAWN_GAP;
     }
 }
 
@@ -113,8 +136,17 @@ void Game::spawnMole()
 {
     for (int i = 0; i < SPAWN_TRIES; i++)
     {
-        // Select a random hole for the mole
-        int index = SDL_rand(HOLE_COUNT);
+        int index = 0;
+        // Spawn moles during the boss fight
+        if (bossLayout())
+        {
+            index = BOSS_HOLES[SDL_rand(static_cast<Sint32>(std::size(BOSS_HOLES)))];
+        }
+        else
+        {
+            // Select a random hole for the mole
+            index = SDL_rand(HOLE_COUNT);
+        }
         // Random generate mole
         Hole &hole = holes[index];
         if (hole.state == MoleState::Hidden)
@@ -129,8 +161,8 @@ bool Game::whack(float mouseX, float mouseY)
 {
     // Every click count as a swings, even a miss.
     swingTimer = SWING_TIME;
-    // If the game hasn't ended yet.
-    if (phase != Phase::Whacking)
+    // Mallet is unusable during the boss intro.
+    if (phase != Phase::Whacking && phase != Phase::BossFight)
     {
         return false;
     }

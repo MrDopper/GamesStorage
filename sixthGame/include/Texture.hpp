@@ -37,3 +37,4 @@ struct Texture
 bool loadTextures(SDL_Renderer *renderer, Texture &t);
 
 void destroyTextures(Texture &textures);
+

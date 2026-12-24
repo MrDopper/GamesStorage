@@ -8,7 +8,6 @@
 #include "ScreenCrack.hpp"
 #include <string>
 
-
 // Fill a rectange with a colour
 namespace Rendering
 {
@@ -47,4 +46,5 @@ namespace Rendering
     void drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &game, float mouseX, float mouseY, float viewWidth, float viewHeight);
     void updateTitle(SDL_Window *window, const Game &game); // Show the score in the title bar, and how to play again once time's up
     void drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &boss);
+    
 }

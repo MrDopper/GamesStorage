@@ -6,15 +6,19 @@
 inline constexpr int HOLE_COLS = 3;
 inline constexpr int HOLE_ROWS = 3;
 inline constexpr int HOLE_COUNT = HOLE_COLS * HOLE_ROWS;
-inline constexpr float ROUND_TIME = 5.0f;      // second in a round
-inline constexpr float START_SPAWN_GAP = 0.9f; // seconds between moles, at the start
-inline constexpr float BONK_TIME = 0.35f;      // how long a bonked mole stays dazed.
-inline constexpr float STAR_TIME = 0.35f;      // seconds for a star to fade away.
-inline constexpr float SWING_TIME = 0.15f;     // seconds for the mallet to swing back.
-inline constexpr float ROUND_END_FLASH = 1.5;  // seconds of white flash when time's up
-inline constexpr float KING_START = 2.0f; // The king rises up 2 seconds after the first phase ends.
+inline constexpr float ROUND_TIME = 5.0f;         // second in a round
+inline constexpr float START_SPAWN_GAP = 0.9f;    // seconds between moles, at the start
+inline constexpr float BONK_TIME = 0.35f;         // how long a bonked mole stays dazed.
+inline constexpr float STAR_TIME = 0.35f;         // seconds for a star to fade away.
+inline constexpr float SWING_TIME = 0.15f;        // seconds for the mallet to swing back.
+inline constexpr float ROUND_END_FLASH = 1.5;     // seconds of white flash when time's up
+inline constexpr float KING_START = 2.0f;         // The king rises up 2 seconds after the first phase ends.
 inline constexpr float TIMES_UP_SHOW = 1.6f;      // seconds the "Time's up!" banner stays
 inline constexpr int BOSS_HOLES[] = {0, 2, 3, 5}; // the small holes that stay for the fight
+inline constexpr float BPM = 135.0f;              // Song's tempo
+inline constexpr float BEAT_TIME = 60.0f / BPM;   // second per beat
+inline constexpr float BEAT_POSE = 0.2f;          // switching pose every 0.2 second
+inline constexpr float SPAWN_GAP = 1.0f;          // seconds between moles during the boss fight
 struct Game
 {
 
@@ -52,5 +56,6 @@ struct Game
     bool isOver() const; // Read only
     void updateIntro(float delta);
     void updateRound(float delta);
+    void updateFight(float delta);
     bool bossLayout() const; // true once the King's hole has appeared
 };

@@ -2,15 +2,24 @@
 #include <SDL3/SDL.h>
 #include "Hole.hpp"
 
+enum class KingPose
+{
+    Angry,
+    Beat,
+    Idle,
+    Stunned,
+    Hurt,
+    Defeated
+};
 // The King Mole: a giant mole that climbs out of the big hole in the middle
 struct Boss
 {
     // The big hole: the normal hole pictures (200 x 100), drawn bigger
     static constexpr float HOLE_SCALE = 1.4f;
-    static constexpr float HOLE_W = 200.0f * HOLE_SCALE; // 280
-    static constexpr float HOLE_H = 100.0f * HOLE_SCALE; // 140
+    static constexpr float HOLE_W = 200.0f * HOLE_SCALE;      // 280
+    static constexpr float HOLE_H = 100.0f * HOLE_SCALE;      // 140
     static constexpr float HOLE_X = (800.0f - HOLE_W) / 2.0f; // 260: centred on the screen
-    static constexpr float HOLE_Y = 320.0f;                    // centred on the middle row
+    static constexpr float HOLE_Y = 320.0f;                   // centred on the middle row
 
     // The King himself (king_*.png is 320 x 352)
     static constexpr float KING_W = 320.0f;
@@ -21,6 +30,7 @@ struct Boss
 
     float shown = 0.0f; // how many pixels of the King are out of the hole
     MoleState state = MoleState::Hidden;
+    KingPose pose = KingPose::Idle;
 
     SDL_FRect kingRect() const; // the part of the King that's showing, on screen
     void startRising();
