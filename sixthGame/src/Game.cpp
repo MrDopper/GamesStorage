@@ -25,6 +25,14 @@ void Game::reset()
         hole.y = FIRST_HOLE_Y + row * HOLE_GAP_Y;
         hole.facingLeft = false;
     }
+    // reset all the entity in hands
+    for (int i = 0; i < 2; i++)
+    {
+        hands[i] = Hand{};
+    }
+    hands[0].x = 70.0f;
+    hands[1].x = 800.0f - 70.0f - Hand::W; // 506
+    hands[1].flipped = true;
     score = 0;
     timeLeft = ROUND_TIME;
     spawnTimer = START_SPAWN_GAP;
@@ -98,6 +106,11 @@ void Game::updateRound(float delta)
 }
 void Game::updateFight(float delta)
 {
+    for (Hand &hand : hands)
+    {
+        hand.startRising();
+        hand.update(delta);
+    }
     spawnTimer -= delta;
     if (spawnTimer <= 0.0f)
     {

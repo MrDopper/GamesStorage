@@ -32,9 +32,12 @@ struct Texture
     texturePtr bossHurt{};
     texturePtr bossDefeat{};
     texturePtr bossBeat{};
+    texturePtr handRest{};
+    texturePtr handStun{};
+    texturePtr handAttack{};
+    texturePtr handWarning{};
 };
 // Checking if the texture is loadable
 bool loadTextures(SDL_Renderer *renderer, Texture &t);
 
 void destroyTextures(Texture &textures);
-

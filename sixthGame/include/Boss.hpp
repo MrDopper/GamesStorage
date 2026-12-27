@@ -2,6 +2,33 @@
 #include <SDL3/SDL.h>
 #include "Hole.hpp"
 
+enum class HandPose
+{
+    Rest,
+    Warning,
+    Attack,
+    Stun
+};
+
+struct Hand
+{
+    static constexpr float W = 224.0f;
+    static constexpr float H = 192.0f;
+    static constexpr float MAX_SHOWN = 170.0f;
+    static constexpr float RISING_SPEED = 400.0f;
+    static constexpr float SCREEN_BOTTOM = 600.0f;
+
+    float x = 0.0f;
+    float flipped = false;
+    float shown = 0.0f;
+    MoleState state = MoleState::Hidden;
+    HandPose pose = HandPose::Rest;
+
+    SDL_FRect handRect() const;
+    void startRising();
+    void update(float delta);
+};
+//——————————————————————————Boss———————————————————————//
 enum class KingPose
 {
     Angry,

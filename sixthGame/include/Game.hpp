@@ -28,6 +28,7 @@ struct Game
     float spawnTimer = 0.0f; // seconds until the next mole comes up
     float swingTimer = 0.0f; // seconds left in the mallet's swing
     float phaseTime = 0.0f;
+    Hand hands[2]; // 0 is left, 1 is. right
     Phase phase = Phase::Whacking;
     Boss king{};
     ScreenCrack crack{};

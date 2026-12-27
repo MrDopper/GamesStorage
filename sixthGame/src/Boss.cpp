@@ -1,5 +1,41 @@
 #include "Boss.hpp"
 
+//----------------------Hands---------------------//
+SDL_FRect Hand::handRect() const
+{
+    return {x, SCREEN_BOTTOM - shown, W, H};
+}
+
+void Hand::startRising()
+{
+    if (state == MoleState::Hidden)
+    {
+        state = MoleState::Rising;
+    }
+}
+
+void Hand::update(float delta)
+{
+    switch (state)
+    {
+    case MoleState::Hidden:
+        break;
+    case MoleState::Rising:
+        shown += RISING_SPEED * delta;
+        if (shown >= MAX_SHOWN)
+        {
+            shown = MAX_SHOWN;
+            state = MoleState::Up;
+        }
+        break;
+    case MoleState::Up:
+    case MoleState::Bonked:
+    case MoleState::Sinking:
+        break;
+    }
+}
+
+//----------------------Boss----------------------//
 void Boss::update(float delta)
 {
     switch (state)

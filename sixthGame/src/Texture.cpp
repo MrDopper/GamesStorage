@@ -35,9 +35,16 @@ bool loadTextures(SDL_Renderer *renderer, Texture &t)
     t.bossDefeat = loadTexture(renderer, "assets/king_defeated.png");
     t.bossStun = loadTexture(renderer, "assets/king_stunned.png");
     t.bossHurt = loadTexture(renderer, "assets/king_hurt.png");
+    t.handRest = loadTexture(renderer, "assets/hand_rest.png");
+    t.handStun = loadTexture(renderer, "assets/hand_dizzy.png");
+    t.handAttack = loadTexture(renderer, "assets/hand_slam.png");
+    t.handWarning = loadTexture(renderer, "assets/hand_warning.png");
+
     return t.grass && t.holeFront && t.holeBack &&
            t.mole && t.mallet && t.moleBonked && t.star &&
-           t.title && t.timesUp && t.screenCrack && t.bossRoar && t.bossBeat && t.bossDefeat && t.bossHurt && t.bossIdle && t.bossStun;
+           t.title && t.timesUp && t.screenCrack && t.bossRoar &&
+           t.bossBeat && t.bossDefeat && t.bossHurt && t.bossIdle &&
+           t.bossStun && t.handAttack && t.handRest && t.handWarning;
 }
 
 void destroyTextures(Texture &textures)

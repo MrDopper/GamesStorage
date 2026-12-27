@@ -148,6 +148,10 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
             drawHole(renderer, t, game.holes[i]);
         }
         drawBoss(renderer, t, game.king);
+        for (const Hand &hand : game.hands)
+        {
+            drawHand(renderer, t, hand);
+        }
     }
     else
     {
@@ -218,4 +222,31 @@ void Rendering::drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &b
         SDL_RenderTexture(renderer, kingPicture(t, boss.pose), &src, &dst);
     }
     SDL_RenderTexture(renderer, t.holeFront.get(), nullptr, &holeRect);
+}
+
+static SDL_Texture *handPose(const Texture &t, HandPose pose)
+{
+    switch (pose)
+    {
+    case HandPose::Rest:
+        return t.handRest.get();
+    case HandPose::Attack:
+        return t.handAttack.get();
+    case HandPose::Warning:
+        return t.handWarning.get();
+    case HandPose::Stun:
+        return t.handStun.get();
+    }
+    return t.handRest.get();
+}
+
+void Rendering::drawHand(SDL_Renderer *renderer, const Texture &t, const Hand &hand)
+{
+    if (hand.shown > 0)
+    {
+        SDL_FRect dst = hand.handRect();
+        SDL_FRect src = {0.0f, 0.0f, dst.w, dst.h};
+        SDL_FlipMode flip = hand.flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE; 
+        SDL_RenderTextureRotated(renderer, handPose(t, hand.pose), &src, &dst, 0, nullptr, flip);
+    }
 }
