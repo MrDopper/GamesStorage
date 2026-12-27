@@ -39,12 +39,35 @@ void Game::buildPlan()
 void Game::startAttack(int index)
 {
     activateAttack = index;
-    for (Hand &hand : hands)
+    const Attack &attack = plan[index]; // only read the address
+    const Stage &sg = STAGES[attack.stage];
+
+    circleCount = sg.circleCount;
+    int recent[3] = {-1, -1, -1}; // The last 3 spots used, so the circle won't overlap
+    for (int i = 0; i < circleCount; i++)
     {
-        hand.pose = HandPose::Warning; // Both hands turn red
+        int spot = 0; // Pick one of the 8 spots, 4 spots per hand
+        do
+        {
+            spot = SDL_rand(2 * SPOT_PER_HAND);
+        } while (spot == recent[0] || spot == recent[1] || spot == recent[2]);
+        recent[i % 3] = spot;
+        int hand = spot / SPOT_PER_HAND; // 0 - 3 is right, 4 - 7 is left
+        const float *s = SPOTS[spot % SPOT_PER_HAND];
+        float spotX = (hand == 0) ? s[0] : Hand::W - s[0];
+        HitCircle &hit = circles[i];
+        hit = HitCircle{};
+        hit.hand = hand;
+        hit.x = hands[hand].x + spotX;
+        hit.y = Hand::SCREEN_BOTTOM - Hand::MAX_SHOWN + s[1];
+        hit.time = (attack.hitBar * 4 + sg.beats[i]) * BEAT_TIME;
+    }
+    for (int i = 0; i < circleCount; i++)
+    {
+        hands[circles[i].hand].pose = HandPose::Warning; // Both hands turn red
     }
     // Current bar, how many time it has attacked, current stage.
-    SDL_Log("bar %d: attack %d, stage %d", plan[index].warnBar, index, plan[index].stage + 1);
+    // SDL_Log("bar %d: attack %d, stage %d", plan[index].warnBar, index, plan[index].stage + 1);
 }
 // ———————————————————————————Gameplay——————————————————————//
 void Game::reset()
