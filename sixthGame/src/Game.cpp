@@ -142,6 +142,7 @@ void Game::updateGame(float delta)
     //     return;
     // }
 }
+//————————————————————Switch stage———————————————————————//
 void Game::updateRound(float delta)
 {
     timeLeft -= delta;
@@ -227,7 +228,7 @@ void Game::updateIntro(float delta)
         activateAttack = -1;
     }
 }
-
+//———————————————————————_Spawn Enemies—————————————————————//
 void Game::spawnMole()
 {
     for (int i = 0; i < SPAWN_TRIES; i++)

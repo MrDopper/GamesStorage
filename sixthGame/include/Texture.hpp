@@ -36,6 +36,8 @@ struct Texture
     texturePtr handStun{};
     texturePtr handAttack{};
     texturePtr handWarning{};
+    texturePtr circle[8]{};
+    texturePtr approach{};
 };
 // Checking if the texture is loadable
 bool loadTextures(SDL_Renderer *renderer, Texture &t);

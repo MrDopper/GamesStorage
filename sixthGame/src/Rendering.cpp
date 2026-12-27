@@ -1,8 +1,5 @@
 #include "Rendering.hpp"
-#include "Game.hpp"
-#include "Texture.hpp"
-#include "ScreenCrack.hpp"
-#include "Hole.hpp"
+#include "algorithm"
 void Rendering::drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour)
 {
     SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
@@ -176,6 +173,7 @@ void Rendering::drawFrame(SDL_Renderer *renderer, const Texture &t, const Game &
     }
 
     drawCrackScreen(renderer, t, game.crack, viewWidth, viewHeight);
+    drawCircles(renderer, t, game);
     // The cursor appears above the other layers.
     drawMallet(renderer, t, mouseX, mouseY, game.swingTimer);
 }
@@ -246,7 +244,56 @@ void Rendering::drawHand(SDL_Renderer *renderer, const Texture &t, const Hand &h
     {
         SDL_FRect dst = hand.handRect();
         SDL_FRect src = {0.0f, 0.0f, dst.w, dst.h};
-        SDL_FlipMode flip = hand.flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE; 
+        SDL_FlipMode flip = hand.flipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
         SDL_RenderTextureRotated(renderer, handPose(t, hand.pose), &src, &dst, 0, nullptr, flip);
     }
+}
+
+void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game &game)
+{
+    if (game.phase != Phase::BossFight || game.activateAttack == -1)
+    {
+        return; // no attack happens
+    }
+    const Stage &st = STAGES[game.plan[game.activateAttack].stage];
+    float approach = st.appoarchBeat * BEAT_TIME; // seconds a circle is on screen before its beat
+    // Last circle first, so the next one to click ends up on top
+    for (int i = game.circleCount; i >= 0; i--)
+    {
+        const HitCircle &c = game.circles[i];
+
+        // Stop here
+        if (c.performance != Performance::None)
+        {
+            continue; // already hit or missed
+        }
+        float ahead = c.time - game.phaseTime; // seconds until its beat
+        if (ahead > approach || ahead < -LATE_LIMIT)
+        {
+            continue; // too early to show, or too late to hit
+        }
+
+        // 0 when it first appears, 1 once it has faded in
+        float fade = std::clamp((approach - ahead) / (approach * CIRCLE_FADE_IN), 0.0f, 1.0f);
+        // 3 when it first appears, exactly 1 on the beat
+        float ring = 1.0f + (RING_START - 1.0f) * std::clamp(ahead / approach, 0.0f, 1.0f);
+
+        // The circle
+        SDL_Texture *circle = t.circle[i].get();
+        SDL_FRect dst = {c.x - CIRCLE_SIZE / 2.0f, c.y - CIRCLE_SIZE / 2.0f, CIRCLE_SIZE, CIRCLE_SIZE};
+        SDL_SetTextureAlphaMod(circle, static_cast<Uint8>(255.0f * fade * CIRCLE_ALPHA));
+        SDL_RenderTexture(renderer, circle, nullptr, &dst);
+        SDL_SetTextureAlphaMod(circle, 255);
+
+        // Its ring: the white picture, tinted to this circle's colour
+        float ringSize = CIRCLE_SIZE * ring;
+        SDL_FRect ringDst = {c.x - ringSize / 2.0f, c.y - ringSize / 2.0f, ringSize, ringSize};
+        const SDL_Color &colour = CIRCLE_COLOURS[i];
+        SDL_SetTextureColorMod(t.approach.get(), colour.r, colour.g, colour.b);
+        SDL_SetTextureAlphaMod(t.approach.get(), static_cast<Uint8>(255.0f * fade));
+        SDL_RenderTexture(renderer, t.approach.get(), nullptr, &ringDst);
+    }
+    // Put the ring back to plain white and solid for next time
+    SDL_SetTextureColorMod(t.approach.get(), 255, 255, 255);
+    SDL_SetTextureAlphaMod(t.approach.get(), 255);
 }
