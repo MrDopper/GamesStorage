@@ -1,5 +1,6 @@
 #include "Game.hpp"
 #include <cmath>
+#include <algorithm>
 namespace
 {
     constexpr float FIRST_HOLE_X = 70.0f;
@@ -11,6 +12,41 @@ namespace
     constexpr float START_UP_TIME = 1.2f; // how long a mole waits, at the start
     constexpr float END_UP_TIME = 0.45f;  // and by the end of the round
 };
+
+// Which stage a bar of the fight belongs to: each stage is a third of the song
+inline int stageAt(int bar)
+{
+    return std::min(STAGE_COUNT - 1, STAGE_COUNT * bar / SONG_BARS); // return the progress of the song e.g.: if the song is current bar 10 the stage will be at stage 1.
+}
+// ———————————————— Attack Plan————————————————————//
+// Set Up for the next attack
+void Game::buildPlan()
+{
+    plan.clear();
+    int bar = 0;
+    while (true)
+    {
+        int stage = stageAt(bar);
+        bar += STAGES[stage].restBar; // Rest before attack
+        if (bar + 1 >= SONG_BARS - 1)
+        {
+            break; // no room for a warning and a hit bar: keep the last bar for the ending
+        }
+        plan.push_back({bar, bar + 1, stage});
+        bar += 2; // past this attack's warning and hit bar
+    }
+}
+void Game::startAttack(int index)
+{
+    activateAttack = index;
+    for (Hand &hand : hands)
+    {
+        hand.pose = HandPose::Warning; // Both hands turn red
+    }
+    // Current bar, how many time it has attacked, current stage.
+    SDL_Log("bar %d: attack %d, stage %d", plan[index].warnBar, index, plan[index].stage + 1);
+}
+// ———————————————————————————Gameplay——————————————————————//
 void Game::reset()
 {
     for (int i = 0; i < HOLE_COUNT; i++)
@@ -127,6 +163,26 @@ void Game::updateFight(float delta)
     {
         king.pose = KingPose::Idle; // the rest of the beat
     }
+    // A new bar: is it time to attack?
+    int bar = static_cast<int>(std::floor(phaseTime / BAR_TIME));
+    if (bar != lastBar)
+    {
+        lastBar = bar;
+        if (nextAttack < static_cast<int>(plan.size()) && plan[nextAttack].warnBar == bar)
+        {
+            startAttack(nextAttack);
+            nextAttack++;
+        }
+    }
+    //// The hit bar is over: the hands go back to rest (step 6 will decide stun or slam here)
+    if (activateAttack != -1 && phaseTime >= (plan[activateAttack].hitBar + 1) * BAR_TIME)
+    {
+        for (Hand &hand : hands)
+        {
+            hand.pose = HandPose::Rest;
+        }
+        activateAttack = -1;
+    }
 }
 void Game::updateIntro(float delta)
 {
@@ -142,6 +198,10 @@ void Game::updateIntro(float delta)
         phase = Phase::BossFight;
         phaseTime = 0.0f;
         spawnTimer = SPAWN_GAP;
+        buildPlan();
+        nextAttack = 0;
+        lastBar = -1;
+        activateAttack = -1;
     }
 }
 

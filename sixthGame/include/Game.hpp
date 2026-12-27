@@ -2,6 +2,7 @@
 #include "Hole.hpp"
 #include "ScreenCrack.hpp"
 #include "Boss.hpp"
+#include "vector"
 // Use incline to make the object becomes one shared game setting
 inline constexpr int HOLE_COLS = 3;
 inline constexpr int HOLE_ROWS = 3;
@@ -19,9 +20,46 @@ inline constexpr float BPM = 135.0f;              // Song's tempo
 inline constexpr float BEAT_TIME = 60.0f / BPM;   // second per beat
 inline constexpr float BEAT_POSE = 0.2f;          // switching pose every 0.2 second
 inline constexpr float SPAWN_GAP = 1.0f;          // seconds between moles during the boss fight
+inline constexpr float BAR_TIME = 4.0f * BEAT_TIME;
+inline constexpr int SONG_BARS = 64; // bars of fight; later this comes from the song's length
+inline constexpr int MAX_CIRCLE = 8;
+
+// —————————————————————————Stages—————————————————————————//
+struct Stage
+{
+    int restBar;             // number of rest before the attack
+    int circleCount;         // How many circle attack is currently occur
+    float beats[MAX_CIRCLE]; // How many beat circles allow to appear on screen
+    float appoarchBeat;      // how many beats early a circle appears
+    int attackDamage;        // Health lost when an attack lands
+};
+inline constexpr int STAGE_COUNT = 3;
+inline constexpr Stage STAGES[STAGE_COUNT] = {
+    // rest, circles, when in beats, warning, slam damage
+    {2, 4, {0, 1, 2, 3}, 2.0f, 45},                         // Stage 1: On beat——1,2,3,4
+    {1, 6, {0, 1, 1.5f, 2, 3, 3.5f}, 1.6f, 60},             // Stage 2: Some off-beat——1 & 2 - 3 & 4 -
+    {1, 8, {0, 0.5f, 1, 1.5f, 2, 2.5f, 3, 3.5f}, 1.25f, 80} // Stage 3: Every half beat: 1 & 2 & 3 & 4 &
+};
+
+// ————————————————————————Attack Pattern———————————————————————//
+struct Attack
+{
+    int warnBar = 0; // the bar the hands turn red
+    int hitBar = 0;  // the bar you click the circles
+    int stage = 0;   // 0, 1 or 2: a row of STAGES
+};
+
+// ————————————————————————Gameplay———————————————————————//
 struct Game
 {
-
+    // ———————————————— Attack Plan————————————————————//
+    std::vector<Attack> plan; // every attack will be in order
+    int nextAttack;       // Check if the next attack is ready
+    int lastBar;      // Check if the last attack is registered
+    int activateAttack;  // Check if the current attack is occur
+    void buildPlan();
+    void startAttack(int index);
+    // ———————————————————————————————————————————————//
     Hole holes[HOLE_COUNT]{}; // Set each hole with a default variable. This will allow the function access indivdual holes using their index
     int score = 0;
     float timeLeft = 0.0f;
