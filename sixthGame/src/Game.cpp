@@ -368,18 +368,21 @@ bool Game::hitCircle(float mouseX, float mouseY)
     if (off <= PERFECT_WINDOW)
     {
         c.performance = Performance::Perfect;
+        score += PERFECT_POINTS;
     }
     else if (off <= GOOD_WINDOW)
     {
         c.performance = Performance::Good;
+        score += GOOD_POINTS;
     }
     else
     {
         c.performance = Performance::Bad;
+        score += BAD_POINTS;
     }
     hits++;
     combo++;
-    SDL_Log("circle %d: %+.0f ms, combo %d", next + 1, error * 1000.0f, combo);
+    SDL_Log("circle %d: %+.0f ms, combo %d, score %d", next + 1, error * 1000.0f, combo, score);
     return true;
 }
 

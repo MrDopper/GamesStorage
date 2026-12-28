@@ -67,9 +67,12 @@ struct HitCircle
     float time = 0.0f; // When to click it, second since the time starts.
     Performance performance = Performance::None;
 };
-inline constexpr float PERFECT_WINDOW = 0.6f; // Seconds of the beat
+inline constexpr float PERFECT_WINDOW = 0.05f; // within 50 ms of the beat
 inline constexpr float GOOD_WINDOW = 0.10f;
 inline constexpr float BAD_WINDOW = 0.15f; // Later than this consider a miss
+inline constexpr int PERFECT_POINTS = 30;  // points for a Perfect hit on a circle
+inline constexpr int GOOD_POINTS = 20;     // points for a Good hit
+inline constexpr int BAD_POINTS = 0;       // a Bad hit neither adds nor takes away points
 inline constexpr float STUN_SHARE = 0.75f;    // hit 75% of an attack's circles to stun the King
 inline constexpr float ATTACK_FLASH = 0.15f;  // seconds of white flash when a slam lands
 inline constexpr float SLAM_POSE_TIME = 0.5f; // seconds the hands stay slammed down
