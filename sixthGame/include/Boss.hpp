@@ -19,10 +19,11 @@ struct Hand
     static constexpr float SCREEN_BOTTOM = 600.0f;
 
     float x = 0.0f;
-    float flipped = false;
+    bool flipped = false;
     float shown = 0.0f;
     MoleState state = MoleState::Hidden;
     HandPose pose = HandPose::Rest;
+    float poseUntil = 0.0f; // the fight time when an Attack or Stun pose goes back to Rest
 
     SDL_FRect handRect() const;
     void startRising();
@@ -58,6 +59,7 @@ struct Boss
     float shown = 0.0f; // how many pixels of the King are out of the hole
     MoleState state = MoleState::Hidden;
     KingPose pose = KingPose::Idle;
+    float stunnedUntil = 0.0f; // the fight time when he stops being stunned
 
     SDL_FRect kingRect() const; // the part of the King that's showing, on screen
     void startRising();

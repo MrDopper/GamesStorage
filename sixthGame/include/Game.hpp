@@ -70,6 +70,9 @@ struct HitCircle
 inline constexpr float PERFECT_WINDOW = 0.6f; // Seconds of the beat
 inline constexpr float GOOD_WINDOW = 0.10f;
 inline constexpr float BAD_WINDOW = 0.15f; // Later than this consider a miss
+inline constexpr float STUN_SHARE = 0.75f;    // hit 75% of an attack's circles to stun the King
+inline constexpr float ATTACK_FLASH = 0.15f;  // seconds of white flash when a slam lands
+inline constexpr float SLAM_POSE_TIME = 0.5f; // seconds the hands stay slammed down
 inline constexpr int SPOT_PER_HAND = 4;
 inline constexpr float SPOTS[SPOT_PER_HAND][2] = {{62, 72}, {132, 48}, {176, 104}, {106, 124}}; // SPOTS[4][2] e.g.: SPOTS[1][0] means x is 132 and SPOTS[1][1] means y is 48
 inline constexpr float CIRCLE_R = 40.0f;
@@ -83,6 +86,7 @@ struct Game
     int activateAttack = -1;  // Check if the current attack is occur
     void buildPlan();
     void startAttack(int index);
+    void resolveAttack(); // the hit bar is over: stun or slam
     // ——————————————————Hit Circle——————————————————————//
     HitCircle circles[MAX_CIRCLE];
     int circleCount = 0;

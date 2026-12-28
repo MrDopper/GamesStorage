@@ -43,6 +43,7 @@ void Game::startAttack(int index)
     const Stage &sg = STAGES[attack.stage];
 
     circleCount = sg.circleCount;
+    hits = 0; // each attack counts its own hits
     int recent[3] = {-1, -1, -1}; // The last 3 spots used, so the circle won't overlap
     for (int i = 0; i < circleCount; i++)
     {
@@ -93,6 +94,7 @@ void Game::reset()
     hands[1].x = 800.0f - 70.0f - Hand::W; // 506
     hands[1].flipped = true;
     score = 0;
+    combo = 0; // a new game starts without a combo
     timeLeft = ROUND_TIME;
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
@@ -187,6 +189,10 @@ void Game::updateFight(float delta)
     {
         king.pose = KingPose::Idle; // the rest of the beat
     }
+    if (phaseTime < king.stunnedUntil)
+    {
+        king.pose = KingPose::Stunned; // a stun wins over the beat
+    }
     // A new bar: is it time to attack?
     int bar = static_cast<int>(std::floor(phaseTime / BAR_TIME));
     if (bar != lastBar)
@@ -214,13 +220,69 @@ void Game::updateFight(float delta)
     //// The hit bar is over: the hands go back to rest (step 6 will decide stun or slam here)
     if (activateAttack != -1 && phaseTime >= (plan[activateAttack].hitBar + 1) * BAR_TIME)
     {
-        for (Hand &hand : hands)
+        resolveAttack();
+    }
+
+    // Slammed or stunned hands go back to rest when their time is up
+    for (Hand &hand : hands)
+    {
+        bool timed = hand.pose == HandPose::Attack || hand.pose == HandPose::Stun;
+        if (timed && phaseTime >= hand.poseUntil)
         {
             hand.pose = HandPose::Rest;
         }
-        activateAttack = -1;
     }
 }
+// The hit bar is over: enough hits stun the King, otherwise his hands slam
+void Game::resolveAttack()
+{
+    const Stage &sg = STAGES[plan[activateAttack].stage];
+
+    // How many hits you need: 75%, rounded up (3 of 4, 5 of 6, 6 of 8)
+    int needed = static_cast<int>(std::ceil(circleCount * STUN_SHARE));
+
+    // Which hands had circles in this attack
+    bool used[2] = {false, false};
+    for (int i = 0; i < circleCount; i++)
+    {
+        used[circles[i].hand] = true;
+    }
+
+    if (hits >= needed)
+    {
+        // Stun: the hands go dizzy and the King is stunned, for one bar
+        for (int h = 0; h < 2; h++)
+        {
+            if (used[h])
+            {
+                hands[h].pose = HandPose::Stun;
+                hands[h].poseUntil = phaseTime + BAR_TIME;
+            }
+        }
+        king.stunnedUntil = phaseTime + BAR_TIME;
+    }
+    else
+    {
+        // Slam: the hands come down, the screen flashes and cracks, and you lose health
+        for (int h = 0; h < 2; h++)
+        {
+            if (used[h])
+            {
+                hands[h].pose = HandPose::Attack;
+                hands[h].poseUntil = phaseTime + SLAM_POSE_TIME;
+            }
+        }
+        crack.flash(ATTACK_FLASH);
+        crack.addCrack();         // the right crack, or nothing if there are two already
+        score -= sg.attackDamage; // more damage in later stages
+        if (score < 0)
+        {
+            phase = Phase::Loss;
+        }
+    }
+    activateAttack = -1; // the attack is over
+}
+
 void Game::updateIntro(float delta)
 {
     king.pose = KingPose::Angry;
