@@ -1,5 +1,15 @@
 #include "Rendering.hpp"
 #include "algorithm"
+#include <cmath>
+
+// Helper Function
+// Is this circle on screen right now? From `approach` seconds before its beat until it is hit or missed
+static bool circleShowing(const HitCircle &c, float approach, float now)
+{
+    float ahead = c.time - now;
+    return c.performance == Performance::None && ahead <= approach && ahead >= -BAD_WINDOW;
+}
+
 void Rendering::drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour)
 {
     SDL_SetRenderDrawColor(renderer, colour.r, colour.g, colour.b, colour.a);
@@ -257,6 +267,7 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
     }
     const Stage &st = STAGES[game.plan[game.activateAttack].stage];
     float approach = st.appoarchBeat * BEAT_TIME; // seconds a circle is on screen before its beat
+    drawTrail(renderer, t, game, approach);
     // Last circle first, so the next one to click ends up on top
     for (int i = game.circleCount - 1; i >= 0; i--)
     {
@@ -301,4 +312,41 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
     // Put the ring back to plain white and solid for next time
     SDL_SetTextureColorMod(t.approach.get(), 255, 255, 255);
     SDL_SetTextureAlphaMod(t.approach.get(), 255);
+}
+
+void Rendering::drawTrail(SDL_Renderer *renderer, const Texture &t, const Game &game, float approach)
+{
+    for (int i = 0; i + 1 < game.circleCount; i++)
+    {
+        const HitCircle &from = game.circles[i];
+        const HitCircle &to = game.circles[i + 1];
+        if (!circleShowing(from, approach, game.phaseTime) || !circleShowing(to, approach, game.phaseTime))
+        {
+            continue; // the trail only joins two circles that are both on screen
+        }
+
+        // The line from one centre to the other
+        float dx = to.x - from.x;
+        float dy = to.y - from.y;
+        float length = std::sqrt(dx * dx + dy * dy);
+        if (length < 2.0f * CIRCLE_R)
+        {
+            continue; // the circles touch: no room for dots between them
+        }
+
+        // Fade in as the next circle appears
+        float appeared = game.phaseTime - (to.time - approach); // seconds since `to` appeared
+        float fade = std::clamp(appeared / (approach * TRAIL_FADE_IN), 0.0f, 1.0f);
+        SDL_SetTextureAlphaMod(t.trailDot.get(), static_cast<Uint8>(255.0f * fade));
+
+        // A dot every TRAIL_GAP pixels, from the edge of one circle to the edge of the next
+        for (float d = CIRCLE_R + 6.0f; d < length - CIRCLE_R - 4.0f; d += TRAIL_GAP)
+        {
+            float x = from.x + dx * (d / length);
+            float y = from.y + dy * (d / length);
+            SDL_FRect dot = {x - TRAIL_DOT_SIZE / 2.0f, y - TRAIL_DOT_SIZE / 2.0f, TRAIL_DOT_SIZE, TRAIL_DOT_SIZE};
+            SDL_RenderTexture(renderer, t.trailDot.get(), nullptr, &dot);
+        }
+    }
+    SDL_SetTextureAlphaMod(t.trailDot.get(), 255);
 }

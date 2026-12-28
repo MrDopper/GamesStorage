@@ -39,6 +39,7 @@ struct Texture
     texturePtr circle[8]{};
     texturePtr eval[4]{};
     texturePtr approach{};
+    texturePtr trailDot{};
 };
 // Checking if the texture is loadable
 bool loadTextures(SDL_Renderer *renderer, Texture &t);

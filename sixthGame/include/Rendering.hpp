@@ -38,6 +38,11 @@ namespace Rendering
     constexpr float CIRCLE_FADE_IN = 0.3f; // fade in over the first 30% of the approach
     constexpr float RING_START = 3.0f;     // The ring starts 3x from the circle
     constexpr SDL_Color CIRCLE_COLOURS[MAX_CIRCLE] = {{255, 107, 107, 255}, {79, 195, 247, 255}, {155, 225, 93, 255}, {179, 136, 255, 255}, {255, 200, 61, 255}, {46, 230, 201, 255}, {255, 143, 216, 255}, {255, 159, 67, 255}};
+
+    // ——————————————————The hit trail—————————————————//
+    constexpr float TRAIL_DOT_SIZE = 16.0f; // trail_dot.png is 16 x 16
+    constexpr float TRAIL_GAP = 16.0f;      // pixels from one dot to the next
+    constexpr float TRAIL_FADE_IN = 0.4f;   // fade in over the first 40% of the next circle's approach
     // ———————————————————————————————————————————————————//
     const SDL_Color STRIP_COLOUR = {20, 50, 20, 110};    // SEE-through green
     const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
@@ -56,4 +61,5 @@ namespace Rendering
     void drawBoss(SDL_Renderer *renderer, const Texture &t, const Boss &boss);
     void drawHand(SDL_Renderer *renderer, const Texture &t, const Hand &hand);
     void drawCircles(SDL_Renderer *renderer, const Texture &t, const Game &game);
+    void drawTrail(SDL_Renderer *renderer, const Texture &t, const Game &game, float approach);
 }
