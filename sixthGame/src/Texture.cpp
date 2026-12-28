@@ -42,6 +42,7 @@ bool loadTextures(SDL_Renderer *renderer, Texture &t)
     t.handWarning = loadTexture(renderer, "assets/hand_warning.png");
     t.approach = loadTexture(renderer, "assets/hit-circles/approach.png");
     bool circleLoaded = true;
+    bool judgment = true;
     for (int i = 0; i < 8; i++)
     {
         std::string path = "assets/hit-circles/circle_" + std::to_string(i + 1) + ".png";
@@ -51,6 +52,7 @@ bool loadTextures(SDL_Renderer *renderer, Texture &t)
             circleLoaded = false;
         }
     }
+
     return t.grass && t.holeFront && t.holeBack &&
            t.mole && t.mallet && t.moleBonked && t.star &&
            t.title && t.timesUp && t.screenCrack && t.bossRoar &&

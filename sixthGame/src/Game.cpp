@@ -142,7 +142,7 @@ void Game::updateGame(float delta)
     //     return;
     // }
 }
-//————————————————————Switch stage———————————————————————//
+// ————————————————————Switch stage———————————————————————//
 void Game::updateRound(float delta)
 {
     timeLeft -= delta;
@@ -198,6 +198,19 @@ void Game::updateFight(float delta)
             nextAttack++;
         }
     }
+    if (activateAttack != -1)
+    {
+        for (int i = 0; i < circleCount; i++)
+        {
+            HitCircle &c = circles[i];
+            if (c.performance == Performance::None && phaseTime > c.time + BAD_WINDOW)
+            {
+                c.performance = Performance::Miss;
+                SDL_Log("circle %d: Miss", i + 1);
+                combo = 0;
+            }
+        }
+    }
     //// The hit bar is over: the hands go back to rest (step 6 will decide stun or slam here)
     if (activateAttack != -1 && phaseTime >= (plan[activateAttack].hitBar + 1) * BAR_TIME)
     {
@@ -228,7 +241,7 @@ void Game::updateIntro(float delta)
         activateAttack = -1;
     }
 }
-//———————————————————————_Spawn Enemies—————————————————————//
+// ———————————————————————_Spawn Enemies—————————————————————//
 void Game::spawnMole()
 {
     for (int i = 0; i < SPAWN_TRIES; i++)
@@ -254,6 +267,60 @@ void Game::spawnMole()
         }
     }
 }
+
+// —————————————————————————Action event call—————————————————//
+bool Game::hitCircle(float mouseX, float mouseY)
+{
+    if (activateAttack == -1)
+    {
+        return false; // No attack happens
+    }
+    int next = -1; // The first circle, the one has not been hit yet.
+    for (int i = 0; i < circleCount; i++)
+    {
+        if (circles[i].performance == Performance::None)
+        {
+            next = i;
+            break;
+        }
+    }
+    if (next == -1)
+    {
+        return false; // All of this attack's circle are done
+    }
+    HitCircle &c = circles[next];
+    float dx = mouseX - c.x;
+    float dy = mouseY - c.y;
+    // Check: dy^2 + dx^2 <= dr^2
+    if (dy * dy + dx * dx > CIRCLE_R * CIRCLE_R)
+    {
+        return false;
+    }
+    // Check: how far the circle goes
+    float error = phaseTime - c.time;
+    if (error < -BAD_WINDOW)
+    {
+        return true;
+    }
+    float off = std::abs(error);
+    if (off <= PERFECT_WINDOW)
+    {
+        c.performance = Performance::Perfect;
+    }
+    else if (off <= GOOD_WINDOW)
+    {
+        c.performance = Performance::Good;
+    }
+    else
+    {
+        c.performance = Performance::Bad;
+    }
+    hits++;
+    combo++;
+    SDL_Log("circle %d: %+.0f ms, combo %d", next + 1, error * 1000.0f, combo);
+    return true;
+}
+
 bool Game::whack(float mouseX, float mouseY)
 {
     // Every click count as a swings, even a miss.
@@ -262,6 +329,10 @@ bool Game::whack(float mouseX, float mouseY)
     if (phase != Phase::Whacking && phase != Phase::BossFight)
     {
         return false;
+    }
+    if (phase == Phase::BossFight && hitCircle(mouseX, mouseY))
+    {
+        return true;
     }
     SDL_FPoint point = {mouseX, mouseY};
     for (int i = 0; i < HOLE_COUNT; i++)
@@ -286,6 +357,7 @@ bool Game::whack(float mouseX, float mouseY)
     // If the player keep losing point and the point reaches negative the game ends.
     if (score < 0)
     {
+        score = 0; // Reset the score
         phase = Phase::Loss;
     }
     return false;

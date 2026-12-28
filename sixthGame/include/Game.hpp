@@ -52,11 +52,11 @@ struct Attack
 
 enum class Performance
 {
-    None,    // Rest
-    Bad,     // 20-69% accurate
-    Good,    // 70-95% accurate
-    Perfect, // 96-100% accurate
-    Miss     // Any range bellow 20% accurate
+    None,    // Not click yet
+    Bad,     // within 50 ms of the beat
+    Good,    // within 100 ms
+    Perfect, // within 150 ms
+    Miss     // Never click in time
 };
 
 struct HitCircle
@@ -67,6 +67,9 @@ struct HitCircle
     float time = 0.0f; // When to click it, second since the time starts.
     Performance performance = Performance::None;
 };
+inline constexpr float PERFECT_WINDOW = 0.6f; // Seconds of the beat
+inline constexpr float GOOD_WINDOW = 0.10f;
+inline constexpr float BAD_WINDOW = 0.15f; // Later than this consider a miss
 inline constexpr int SPOT_PER_HAND = 4;
 inline constexpr float SPOTS[SPOT_PER_HAND][2] = {{62, 72}, {132, 48}, {176, 104}, {106, 124}}; // SPOTS[4][2] e.g.: SPOTS[1][0] means x is 132 and SPOTS[1][1] means y is 48
 inline constexpr float CIRCLE_R = 40.0f;
@@ -75,14 +78,17 @@ struct Game
 {
     // ———————————————— Attack Plan————————————————————//
     std::vector<Attack> plan; // every attack will be in order
-    int nextAttack;           // Check if the next attack is ready
-    int lastBar;              // Check if the last attack is registered
-    int activateAttack;       // Check if the current attack is occur
+    int nextAttack = 0;       // Check if the next attack is ready
+    int lastBar = -1;         // Check if the last attack is registered
+    int activateAttack = -1;  // Check if the current attack is occur
     void buildPlan();
     void startAttack(int index);
     // ——————————————————Hit Circle——————————————————————//
     HitCircle circles[MAX_CIRCLE];
     int circleCount = 0;
+    int hits = 0;
+    int combo = 0;
+    bool hitCircle(float mouseX, float mouseY);
 
     // ——————————————————————————————————————————————————//
     Hole holes[HOLE_COUNT]{}; // Set each hole with a default variable. This will allow the function access indivdual holes using their index

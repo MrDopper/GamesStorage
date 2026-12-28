@@ -37,7 +37,6 @@ namespace Rendering
     constexpr float CIRCLE_ALPHA = 0.85f;
     constexpr float CIRCLE_FADE_IN = 0.3f; // fade in over the first 30% of the approach
     constexpr float RING_START = 3.0f;     // The ring starts 3x from the circle
-    constexpr float LATE_LIMIT = 0.15f;    // stop drawing a circle 0.15 s after its beat
     constexpr SDL_Color CIRCLE_COLOURS[MAX_CIRCLE] = {{255, 107, 107, 255}, {79, 195, 247, 255}, {155, 225, 93, 255}, {179, 136, 255, 255}, {255, 200, 61, 255}, {46, 230, 201, 255}, {255, 143, 216, 255}, {255, 159, 67, 255}};
     // ———————————————————————————————————————————————————//
     const SDL_Color STRIP_COLOUR = {20, 50, 20, 110};    // SEE-through green

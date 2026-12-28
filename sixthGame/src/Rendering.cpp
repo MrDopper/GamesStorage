@@ -267,7 +267,7 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
             continue; // already hit or missed
         }
         float ahead = c.time - game.phaseTime; // seconds until its beat
-        if (ahead > approach || ahead < -LATE_LIMIT)
+        if (ahead > approach || ahead < -BAD_WINDOW)
         {
             continue; // too early to show, or too late to hit
         }

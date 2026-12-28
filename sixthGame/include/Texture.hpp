@@ -37,6 +37,7 @@ struct Texture
     texturePtr handAttack{};
     texturePtr handWarning{};
     texturePtr circle[8]{};
+    texturePtr eval[4]{};
     texturePtr approach{};
 };
 // Checking if the texture is loadable
