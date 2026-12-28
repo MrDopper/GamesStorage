@@ -77,3 +77,7 @@ Sometimes ownership really is shared. Several parts of a program hold on to the 
 A `shared_ptr` keeps a count of how many `shared_ptr` values point at the same object. Each time you copy one, the count goes up, and each time one goes away, the count goes down. When it reaches zero, nobody is left holding the object, so it's destroyed.
 
 use `use_count()` to keep trach on how many owners it has. 
+
+# std::clamp
+
+Standard clamp is use to contrain a value within a range [low,  high] 

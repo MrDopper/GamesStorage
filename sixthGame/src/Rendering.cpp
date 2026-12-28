@@ -258,10 +258,9 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
     const Stage &st = STAGES[game.plan[game.activateAttack].stage];
     float approach = st.appoarchBeat * BEAT_TIME; // seconds a circle is on screen before its beat
     // Last circle first, so the next one to click ends up on top
-    for (int i = game.circleCount; i >= 0; i--)
+    for (int i = game.circleCount - 1; i >= 0; i--)
     {
         const HitCircle &c = game.circles[i];
-
         // Stop here
         if (c.performance != Performance::None)
         {
@@ -274,6 +273,12 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
         }
 
         // 0 when it first appears, 1 once it has faded in
+        // Note: std::clamp instead of SDL_clamp.
+        // SDL_clamp is a C macro: it pastes its arguments in up to three times, so
+        // SDL_clamp(count++, 0, 10) adds 2, and SDL_clamp(roll(), 0, 100) can call roll() three times.
+        // std::clamp is a real function: each argument is worked out once, and all three must
+        // be the same type (0.0f, 1.0f for a float), so mixing types is a compile error, not a bug.
+        // Speed is the same: in a release build both compile to identical machine code.
         float fade = std::clamp((approach - ahead) / (approach * CIRCLE_FADE_IN), 0.0f, 1.0f);
         // 3 when it first appears, exactly 1 on the beat
         float ring = 1.0f + (RING_START - 1.0f) * std::clamp(ahead / approach, 0.0f, 1.0f);
