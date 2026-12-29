@@ -5,120 +5,128 @@ MusicPlayer::~MusicPlayer()
     close();
 }
 
+int MusicPlayer::addSong(const std::string &name, const std::string &path, float bpm, float firstBeatMs)
+{
+    if (!mixer && intialize())
+    {
+        return -1;
+    }
+    audioPtr audio(MIX_LoadAudio(mixer.get(), path.c_str(), true));
+    if (!audio)
+    {
+        SDL_Log("Cannot load %s: %s", path.c_str(), SDL_GetError());
+        return -1;
+    }
+    songs.push_back(Song{name, std::move(audio), bpm, firstBeatMs});
+    return static_cast<int>(songs.size()) - 1; // its number: where it sits in the list
+}
+
+int MusicPlayer::find(const std::string &name) const
+{
+    for (int i = 0; i < static_cast<int>(songs.size()); i++)
+    {
+        if (songs[i].name == name)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void MusicPlayer::close()
+{
+    track.reset();
+    songs.clear();
+    mixer.reset();
+    playing = -1;
+    if (intialized)
+    {
+        MIX_Quit();
+        intialized = false;
+    }
+}
+
 int64_t MusicPlayer::positionMs() const
 {
-    int64_t frame = MIX_GetTrackPlaybackPosition(track); // Store
+    Sint64 frame = MIX_GetTrackPlaybackPosition(track.get()); // Store
 
-    return MIX_TrackFramesToMS(track, frame);
+    return MIX_TrackFramesToMS(track.get(), frame);
 }
 
-int32_t MusicPlayer::swapTime(const float tempo, float atTime)
+int64_t MusicPlayer::songDuration(int song) const
 {
-    float beat = BEATPERMINUTE / tempo;
-    float beat_per_bar = beat * BAR;
-    float numBar = atTime / beat_per_bar;
-    return 32 + numBar * beat_per_bar;
+    if (song < 0 || song >= static_cast<int>(songs.size()))
+    {
+        return -1;
+    }
+    MIX_Audio *audio = songs[song].audio.get();
+    Sint64 frames = MIX_GetAudioDuration(audio);
+    if (frames < 0)
+    {
+        return -1; // SDL can't tell: MIX_DURATION_UNKNOWN or MIX_DURATION_INFINITE
+    }
+    return MIX_AudioFramesToMS(audio, frames);
 }
-bool MusicPlayer::initialize()
+
+const Song *MusicPlayer::current() const
+{
+    if (playing == -1)
+    {
+        return nullptr;
+    }
+    return &songs[playing];
+}
+
+bool MusicPlayer::intialize()
 {
     if (!MIX_Init())
     {
         SDL_Log("Cannot initialize SDL_Mixer: %s", SDL_GetError());
         return false;
     }
-    mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
-    if (mixer == nullptr)
+    intialized = true;
+    mixer.reset(MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr));
+    if (!mixer)
     {
         SDL_Log("Cannot intialize MIX_Mixer: %s", SDL_GetError());
-        MIX_Quit();
+        close();
         return false;
     }
-    track = MIX_CreateTrack(mixer);
-    if (track == nullptr)
+    track.reset(MIX_CreateTrack(mixer.get()));
+    if (!track)
     {
         SDL_Log("Cannot find MIX_Track: %s", SDL_GetError());
-        MIX_DestroyMixer(mixer);
-        mixer = nullptr;
-        MIX_Quit();
+        close();
         return false;
     }
     return true;
 }
-bool MusicPlayer::load(const std::string &path)
+// ——————————————————————Actions—————————————————————————//
+bool MusicPlayer::play(int song)
 {
-    // No path is given
-    if (path.empty())
+    if (song < 0 || song >= static_cast<int>(songs.size()))
     {
+        SDL_Log("No song number %d", song);
         return false;
     }
-    if (mixer == nullptr)
+    if (!MIX_SetTrackAudio(track.get(), songs[song].audio.get()))
     {
-        if (!initialize())
-        {
-            return false;
-        }
-    }
-    MIX_Audio *newAudio = MIX_LoadAudio(mixer, path.c_str(), true);
-    if (newAudio == nullptr)
-    {
-        SDL_Log("Audio failed: %s, Cannot load song: %s", path.c_str(), SDL_GetError());
+        SDL_Log("Cannot put %s on the track: %s", songs[song].name.c_str(), SDL_GetError());
         return false;
     }
-    // Checking if the new audio is inside track player
-    if (!MIX_SetTrackAudio(track, newAudio))
-    {
-        MIX_DestroyAudio(newAudio);
-        SDL_Log("Cannot set the audio to track: %s", SDL_GetError());
-        return false;
-    }
-    // Check if there is any old song current playing
-    if (audio != nullptr && audio != newAudio)
-    {
-        MIX_DestroyAudio(audio);
-        audio = nullptr;
-    }
-    // If there is no song, load it
-    audio = newAudio;
-    return true;
-}
-bool MusicPlayer::play()
-{
-    if (audio == nullptr)
-    {
-        SDL_Log("There is no song available: %s", SDL_GetError());
-        return false;
-    }
-
-    return MIX_PlayTrack(track, 0);
+    playing = song;
+    return MIX_PlayTrack(track.get(), 0);
 }
 bool MusicPlayer::resume()
 {
-    return MIX_ResumeTrack(track);
+    return MIX_ResumeTrack(track.get());
 }
 bool MusicPlayer::isPlaying() const
 {
-    return MIX_TrackPlaying(track);
+    return MIX_TrackPlaying(track.get());
 }
+
 bool MusicPlayer::pause()
 {
-    return MIX_PauseTrack(track);
-}
-void MusicPlayer::close()
-{
-    if (mixer != nullptr)
-    {
-        if (track != nullptr)
-        {
-            MIX_DestroyTrack(track);
-            track = nullptr;
-        }
-        if (audio != nullptr)
-        {
-            MIX_DestroyAudio(audio);
-            audio = nullptr;
-        }
-        MIX_DestroyMixer(mixer);
-        mixer = nullptr;
-        MIX_Quit();
-    }
+    return MIX_PauseTrack(track.get());
 }

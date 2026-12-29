@@ -66,13 +66,15 @@ int main(int argc, char *argv[])
         SDL_Quit();
         return 1;
     }
-    /*
+
     MusicPlayer music;
-    MusicPlayer background;
-    if (!music.load("assets/music/themeSong.mp3") || !music.play())
+    MusicPlayer effects;
+    int theme = music.addSong("theme", "assets/music/themeSong.mp3", 135.0f, 32.0f);
+    int crackSound = effects.addSong("crack", "assets/music/screenCrack.mp3", 0.0f, 0.0f);
+    if (theme == -1 || crackSound == -1 || !music.play(theme))
     {
-        SDL_Log("Cannot start music: %s", SDL_GetError());
-
+        SDL_Log("Cannot start the music"); // addSong has already logged why
+        effects.close();
         music.close();
         destroyTextures(textures);
         SDL_DestroyRenderer(renderer);
@@ -80,18 +82,7 @@ int main(int argc, char *argv[])
         SDL_Quit();
         return 1;
     }
-    if (!background.load("assets/music/screenCrack.mp3"))
-    {
-        SDL_Log("Cannot start music: %s", SDL_GetError());
 
-        music.close();
-        destroyTextures(textures);
-        SDL_DestroyRenderer(renderer);
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return 1;
-    }
-    */
     // The whole game, in its starting state
     Game game{}; // creates the gam with every member set to zero
     game.reset();
@@ -118,6 +109,7 @@ int main(int argc, char *argv[])
                 else if (event.key.key == SDLK_R && game.isOver())
                 {
                     game.reset();
+                    music.play(theme);
                     Rendering::updateTitle(window, game);
                 }
             }
@@ -144,19 +136,11 @@ int main(int argc, char *argv[])
         // Store the previous stage
         Phase oldPhase = game.phase;
         int oldScore = game.score; // a slam can change the score without a click
-        /*
-        if (!swapped && music.positionMs() >= SWAP_TIME_MS)
-        {
-            music.pause();
-            background.play();
-            swapped = true;
-        }
-        if (swapped == true && !background.isPlaying())
-        {
-            music.resume();
-        }
 
-        */
+        if (oldPhase == Phase::Whacking && game.phase == Phase::BossIntro)
+        {
+            effects.play(crackSound);
+        }
 
         game.updateGame(delta);
 
@@ -183,8 +167,8 @@ int main(int argc, char *argv[])
         Rendering::drawFrame(renderer, textures, game, mouseX, mouseY, viewWidth, viewHeight);
         SDL_RenderPresent(renderer);
     }
-    // background.close();
-    // music.close();
+    effects.close();
+    music.close();
     destroyTextures(textures);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
