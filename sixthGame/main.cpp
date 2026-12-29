@@ -18,8 +18,8 @@ Libraries: SDL3, SDL3_Image
 
 const int WINDOW_W = 800;
 const int WINDOW_H = 600;
-const float MAX_DELTA = 0.1f;   // The longest frame we'll allow, in seconds
-const int SWAP_TIME_MS = 42699; // After 42 seconds, the audio will switch to different one.
+const float MAX_DELTA = 0.1f; // The longest frame we'll allow, in seconds
+// const int SWAP_TIME_MS = 42699; // After 42 seconds, the audio will switch to different one.
 int main(int argc, char *argv[])
 {
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -91,7 +91,6 @@ int main(int argc, char *argv[])
     Uint64 lastTime = SDL_GetTicks();
     bool running = true;
     SDL_Event event;
-    bool swapped = false;
     while (running)
     {
         while (SDL_PollEvent(&event))
@@ -136,13 +135,12 @@ int main(int argc, char *argv[])
         // Store the previous stage
         Phase oldPhase = game.phase;
         int oldScore = game.score; // a slam can change the score without a click
-
+        game.updateGame(delta);
+        // The round has just ended: the screen cracks, so play the crack on top of the music
         if (oldPhase == Phase::Whacking && game.phase == Phase::BossIntro)
         {
             effects.play(crackSound);
         }
-
-        game.updateGame(delta);
 
         if (game.phase != oldPhase || game.score != oldScore)
         {

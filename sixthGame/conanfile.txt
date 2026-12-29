@@ -1,0 +1,9 @@
+[requires]
+sdl/3.4.16
+sdl_image/3.4.4
+sdl_mixer/3.2.0
+[generators]
+CMakeDeps
+CMakeToolchain
+[layout]
+cmake_layout

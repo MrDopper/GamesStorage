@@ -7,7 +7,7 @@ MusicPlayer::~MusicPlayer()
 
 int MusicPlayer::addSong(const std::string &name, const std::string &path, float bpm, float firstBeatMs)
 {
-    if (!mixer && intialize())
+    if (!mixer && !intialize())
     {
         return -1;
     }
