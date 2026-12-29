@@ -35,6 +35,15 @@ void Game::buildPlan()
         plan.push_back({bar, bar + 1, stage});
         bar += 2; // past this attack's warning and hit bar
     }
+
+    // The King's health: 60% of every circle in the fight
+    int totalCircles = 0;
+    for (const Attack &attack : plan)
+    {
+        totalCircles += STAGES[attack.stage].circleCount;
+    }
+    king.maxHealth = std::round(totalCircles * KING_HEALTH_SHARE);
+    king.health = king.maxHealth;
 }
 void Game::startAttack(int index)
 {
@@ -135,6 +144,8 @@ void Game::updateGame(float delta)
         updateFight(delta);
         break;
     case Phase::Won:
+        king.update(delta); // he sinks back into his hole
+        break;
     case Phase::Loss:
         return;
     }
@@ -168,6 +179,13 @@ void Game::updateRound(float delta)
 }
 void Game::updateFight(float delta)
 {
+    // The song is over: that's when the fight is decided
+    if (phaseTime >= FIGHT_TIME)
+    {
+        endFight();
+        return;
+    }
+
     for (Hand &hand : hands)
     {
         hand.startRising();
@@ -188,6 +206,10 @@ void Game::updateFight(float delta)
     else
     {
         king.pose = KingPose::Idle; // the rest of the beat
+    }
+    if (king.health <= 0.0f && king.pose == KingPose::Idle)
+    {
+        king.pose = KingPose::Hurt; // worn out, but the song isn't over yet
     }
     if (phaseTime < king.stunnedUntil)
     {
@@ -260,6 +282,7 @@ void Game::resolveAttack()
             }
         }
         king.stunnedUntil = phaseTime + BAR_TIME;
+        king.hurt(STUN_DAMAGE);       // and takes extra damage
     }
     else
     {
@@ -274,11 +297,7 @@ void Game::resolveAttack()
         }
         crack.flash(ATTACK_FLASH);
         crack.addCrack();         // the right crack, or nothing if there are two already
-        score -= sg.attackDamage; // more damage in later stages
-        if (score < 0)
-        {
-            phase = Phase::Loss;
-        }
+        loseScore(sg.attackDamage); // more damage in later stages
     }
     activateAttack = -1; // the attack is over
 }
@@ -382,6 +401,19 @@ bool Game::hitCircle(float mouseX, float mouseY)
     }
     hits++;
     combo++;
+    // Every hit hurts the King: a better hit hurts more
+    if (c.performance == Performance::Perfect)
+    {
+        king.hurt(DAMAGE_PERFECT);
+    }
+    else if (c.performance == Performance::Good)
+    {
+        king.hurt(DAMAGE_GOOD);
+    }
+    else
+    {
+        king.hurt(DAMAGE_BAD);
+    }
     SDL_Log("circle %d: %+.0f ms, combo %d, score %d", next + 1, error * 1000.0f, combo, score);
     return true;
 }
@@ -418,13 +450,7 @@ bool Game::whack(float mouseX, float mouseY)
             return true;
         }
     }
-    score -= 10;
-    // If the player keep losing point and the point reaches negative the game ends.
-    if (score < 0)
-    {
-        score = 0; // Reset the score
-        phase = Phase::Loss;
-    }
+    loseScore(10); // a miss
     return false;
 }
 // True once the King's hole has appeared: not during the round,
@@ -439,4 +465,32 @@ bool Game::bossLayout() const
 bool Game::isOver() const
 {
     return phase == Phase::Loss || phase == Phase::Won;
+}
+
+// Take points away. If that would go below zero, stop at 0: the game is over
+void Game::loseScore(int amount)
+{
+    if (score - amount < 0)
+    {
+        score = 0;           // show 0, never a negative number
+        phase = Phase::Loss; // and that's game over
+        return;
+    }
+    score -= amount;
+}
+
+// The song is over: if the King has no health left you win, otherwise he survived
+void Game::endFight()
+{
+    if (king.health <= 0.0f)
+    {
+        phase = Phase::Won;
+        king.pose = KingPose::Defeated;
+        king.startSinking();
+    }
+    else
+    {
+        phase = Phase::Loss;
+    }
+    phaseTime = 0.0f;
 }

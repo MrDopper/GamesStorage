@@ -1,4 +1,5 @@
 #include "Boss.hpp"
+#include <algorithm>
 
 //----------------------Hands---------------------//
 SDL_FRect Hand::handRect() const
@@ -50,10 +51,17 @@ void Boss::update(float delta)
             state = MoleState::Up;
         }
         break;
+    case MoleState::Sinking:
+        shown -= RISING_SPEED * delta; // rising, run backwards
+        if (shown <= 0.0f)
+        {
+            shown = 0.0f;
+            state = MoleState::Hidden;
+        }
+        break;
     case MoleState::Up:
     case MoleState::Bonked:
-    case MoleState::Sinking:
-        break; // the fight and his defeat come later
+        break;
     }
 }
 
@@ -71,4 +79,16 @@ void Boss::startRising()
     {
         state = MoleState::Rising;
     }
+}
+
+// Back down into his hole, after he's beaten
+void Boss::startSinking()
+{
+    state = MoleState::Sinking;
+}
+
+// Lose health, but never below 0
+void Boss::hurt(float amount)
+{
+    health = std::max(0.0f, health - amount);
 }

@@ -143,6 +143,7 @@ int main(int argc, char *argv[])
         }
         // Store the previous stage
         Phase oldPhase = game.phase;
+        int oldScore = game.score; // a slam can change the score without a click
         /*
         if (!swapped && music.positionMs() >= SWAP_TIME_MS)
         {
@@ -159,9 +160,9 @@ int main(int argc, char *argv[])
 
         game.updateGame(delta);
 
-        if (game.phase != oldPhase)
+        if (game.phase != oldPhase || game.score != oldScore)
         {
-            Rendering::updateTitle(window, game); // the round has just ended
+            Rendering::updateTitle(window, game); // a new phase, or the score changed
         }
         // Read the drawing dimensions for this frame.
         int outputWidth = 0;

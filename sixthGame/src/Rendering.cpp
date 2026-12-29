@@ -49,6 +49,19 @@ void Rendering::drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &h
     SDL_RenderTexture(renderer, t.holeFront.get(), nullptr, &holeRect);
 }
 
+// A framed bar, filled to `fraction` (0 to 1) with `colour`
+void Rendering::drawBar(SDL_Renderer *renderer, SDL_FRect frame, float fraction, SDL_Color colour)
+{
+    SDL_SetRenderDrawColor(renderer, FRAME_COLOUR.r, FRAME_COLOUR.g, FRAME_COLOUR.b, FRAME_COLOUR.a);
+    SDL_RenderRect(renderer, &frame);
+    SDL_FRect fill = {
+        frame.x + BAR_INSET,
+        frame.y + BAR_INSET,
+        (frame.w - 2.0f * BAR_INSET) * std::clamp(fraction, 0.0f, 1.0f),
+        frame.h - 2.0f * BAR_INSET};
+    drawRect(renderer, fill, colour);
+}
+
 void Rendering::drawhub(SDL_Renderer *renderer, const Texture &t, const Game &game, float viewWidth)
 {
     SDL_FRect strip = {0.0f, 0.0f, viewWidth, STRIP_H};
@@ -59,16 +72,18 @@ void Rendering::drawhub(SDL_Renderer *renderer, const Texture &t, const Game &ga
     SDL_GetTextureSize(t.title.get(), &titleW, &titleH);
     SDL_FRect titleRect = {TITLE_X, TITLE_Y, titleW * TITLE_SCALE, titleH * TITLE_SCALE};
     SDL_RenderTexture(renderer, t.title.get(), nullptr, &titleRect);
-    SDL_SetRenderDrawColor(renderer, FRAME_COLOUR.r, FRAME_COLOUR.g, FRAME_COLOUR.b, FRAME_COLOUR.a);
-    SDL_FRect timeBar = {viewWidth - 330.0f, 24.0f, 300.0f, 22.0f};
-    SDL_RenderRect(renderer, &timeBar);
-    float fraction = game.timeLeft / ROUND_TIME;
-    SDL_FRect fill = {
-        timeBar.x + BAR_INSET,
-        timeBar.y + BAR_INSET,
-        (timeBar.w - 2.0f * BAR_INSET) * fraction,
-        timeBar.h - 2.0f * BAR_INSET};
-    drawRect(renderer, fill, BAR_COLOUR);
+
+    SDL_FRect rightBar = {viewWidth - 330.0f, 24.0f, 300.0f, 22.0f};
+    if (game.phase == Phase::Whacking)
+    {
+        drawBar(renderer, rightBar, game.timeLeft / ROUND_TIME, BAR_COLOUR); // time left in the round
+    }
+    else if (game.phase == Phase::BossFight)
+    {
+        drawBar(renderer, rightBar, game.phaseTime / FIGHT_TIME, BAR_COLOUR); // how far through the song
+        SDL_FRect kingBar = {KING_BAR_X, 26.0f, KING_BAR_W, 18.0f};
+        drawBar(renderer, kingBar, game.king.health / game.king.maxHealth, KING_BAR_COLOUR); // the King's health
+    }
 }
 void Rendering::drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mouseY, float swingTimer)
 {

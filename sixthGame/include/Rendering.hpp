@@ -48,9 +48,13 @@ namespace Rendering
     const SDL_Color FRAME_COLOUR = {255, 255, 255, 255}; // white
     const SDL_Color BAR_COLOUR = {155, 255, 93, 255};    // bright green
     const SDL_Color LOW_HEALTH = {255, 0, 0, 255};       // Low on health
-    const SDL_Color DIM_COLOUR = {0, 0, 0, 120};         // see-through black
+    const SDL_Color DIM_COLOUR = {0, 0, 0, 120};
+    const SDL_Color KING_BAR_COLOUR = {229, 59, 44, 255}; // red: the King's health
+    constexpr float KING_BAR_X = 260.0f;                  // just right of the title
+    constexpr float KING_BAR_W = 170.0f;         // see-through black
     void drawRect(SDL_Renderer *renderer, const SDL_FRect &rect, const SDL_Color &colour);
     void drawHole(SDL_Renderer *renderer, const Texture &t, const Hole &hole);                 // Draw one hole: its back, then its mole, then its front lip
+    void drawBar(SDL_Renderer *renderer, SDL_FRect frame, float fraction, SDL_Color colour); // a framed bar, filled to fraction (0 to 1)
     void drawhub(SDL_Renderer *renderer, const Texture &t, const Game &game, float viewWidth); // The strip across the top: the tile on the left, and timer bar
     void drawMallet(SDL_Renderer *renderer, const Texture &t, float mouseX, float mouseY, float swingTimer);
     void drawTimesUp(SDL_Renderer *renderer, const Texture &t, float viewWidth, float viewHeight); // Dim the whole field, and show the "Time's up!" banner in the middle

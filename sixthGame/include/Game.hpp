@@ -73,6 +73,14 @@ inline constexpr float BAD_WINDOW = 0.15f; // Later than this consider a miss
 inline constexpr int PERFECT_POINTS = 30;  // points for a Perfect hit on a circle
 inline constexpr int GOOD_POINTS = 20;     // points for a Good hit
 inline constexpr int BAD_POINTS = 0;       // a Bad hit neither adds nor takes away points
+
+// ———————————————— The King's health, and the song decides the end ————————————————//
+inline constexpr float FIGHT_TIME = SONG_BARS * BAR_TIME; // seconds of fight (later: the song's length)
+inline constexpr float KING_HEALTH_SHARE = 0.6f;          // his health is 60% of all the circles in the fight
+inline constexpr float DAMAGE_PERFECT = 1.0f;             // damage to the King for each kind of hit
+inline constexpr float DAMAGE_GOOD = 0.75f;
+inline constexpr float DAMAGE_BAD = 0.5f;
+inline constexpr float STUN_DAMAGE = 2.0f; // extra damage when he's stunned
 inline constexpr float STUN_SHARE = 0.75f;    // hit 75% of an attack's circles to stun the King
 inline constexpr float ATTACK_FLASH = 0.15f;  // seconds of white flash when a slam lands
 inline constexpr float SLAM_POSE_TIME = 0.5f; // seconds the hands stay slammed down
@@ -89,6 +97,8 @@ struct Game
     int activateAttack = -1;  // Check if the current attack is occur
     void buildPlan();
     void startAttack(int index);
+    void loseScore(int amount); // take points away, never below 0
+    void endFight();            // the song is over: decide who won
     void resolveAttack(); // the hit bar is over: stun or slam
     // ——————————————————Hit Circle——————————————————————//
     HitCircle circles[MAX_CIRCLE];

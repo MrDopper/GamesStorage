@@ -60,8 +60,12 @@ struct Boss
     MoleState state = MoleState::Hidden;
     KingPose pose = KingPose::Idle;
     float stunnedUntil = 0.0f; // the fight time when he stops being stunned
+    float health = 0.0f;       // what the King has left
+    float maxHealth = 0.0f;    // what he started the fight with
 
     SDL_FRect kingRect() const; // the part of the King that's showing, on screen
     void startRising();
+    void startSinking();     // back down into his hole
+    void hurt(float amount); // lose health, never below 0
     void update(float delta);
 };
