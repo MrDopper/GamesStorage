@@ -2,6 +2,17 @@
 sdl/3.4.16
 sdl_image/3.4.4
 sdl_mixer/3.2.0
+
+[options]
+# Only what this game uses: PNG pictures and MP3 music
+sdl_image/*:with_libjpeg=False
+sdl_image/*:with_libtiff=False
+sdl_image/*:with_libwebp=False
+sdl_image/*:with_avif=False
+sdl_mixer/*:with_flac=False
+sdl_mixer/*:with_opus=False
+sdl_mixer/*:with_vorbis=False
+sdl_mixer/*:with_mpg123=False
 [generators]
 CMakeDeps
 CMakeToolchain

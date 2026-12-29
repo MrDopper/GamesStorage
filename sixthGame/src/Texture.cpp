@@ -1,4 +1,5 @@
 #include "Texture.hpp"
+#include "Path.hpp"
 #include "string"
 #include <SDL3_image/SDL_image.h>
 
@@ -7,9 +8,8 @@ namespace
 {
     texturePtr loadTexture(SDL_Renderer *renderer, const char *path)
     {
-        // texture variable takes ownership of the loaded texture.
-        texturePtr texture{IMG_LoadTexture(renderer, path)};
-
+        std::string fullPath = assetPath(path); // look next to the game, not where it was started from
+        texturePtr texture{IMG_LoadTexture(renderer, fullPath.c_str())};
         if (!texture)
         {
             SDL_Log("Couldn't load %s: %s", path, SDL_GetError());

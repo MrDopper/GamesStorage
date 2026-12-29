@@ -12,8 +12,8 @@ Libraries: SDL3, SDL3_Image
 #include "Rendering.hpp"
 #include "MusicPlayer.hpp"
 #include "Game.hpp"
-#include "Hole.hpp"
 #include "Texture.hpp"
+#include "Path.hpp"
 #include <string>
 
 const int WINDOW_W = 800;
@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
     // The window's incon is a surface: a picture in ordinary memory
-    SDL_Surface *icon = IMG_Load("assets/icon.png");
+    SDL_Surface *icon = IMG_Load(assetPath("assets/icon.png").c_str());
     if (icon != nullptr)
     {
         SDL_SetWindowIcon(window, icon);
@@ -69,8 +69,8 @@ int main(int argc, char *argv[])
 
     MusicPlayer music;
     MusicPlayer effects;
-    int theme = music.addSong("theme", "assets/music/themeSong.mp3", 135.0f, 32.0f);
-    int crackSound = effects.addSong("crack", "assets/music/screenCrack.mp3", 0.0f, 0.0f);
+    int theme = music.addSong("theme", assetPath("assets/music/themeSong.mp3"), 135.0f, 32.0f);
+    int crackSound = effects.addSong("crack", assetPath("assets/music/screenCrack.mp3"), 0.0f, 0.0f);
     if (theme == -1 || crackSound == -1 || !music.play(theme))
     {
         SDL_Log("Cannot start the music"); // addSong has already logged why
