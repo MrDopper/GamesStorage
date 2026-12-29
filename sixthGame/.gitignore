@@ -2,4 +2,4 @@ build/
 .DS_Store
 **/.DS_Store
 dist/
-CMakeUserPresets.json # never add it again
+CMakeUserPresets.json
