@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <memory>
 #include <vector>
+#include "beatTracker.hpp"
 
 struct MixerDestroy
 {
@@ -50,8 +51,9 @@ public:
     MusicPlayer(const MusicPlayer &) = delete;            // MusicPlayer a = b;
     MusicPlayer &operator=(const MusicPlayer &) = delete; // a = b;
     // Load a song and add it to the list. Returns its number, or -1 if it failed
-    int addSong(const std::string &name, const std::string &path, float bpm, float firstBeatMs);
+    int addSong(const std::string &name, const std::string &path, bool findBeats = true);
     int find(const std::string &name) const; // a song's number by name, or -1
+    static std::vector<float> decodeSong(const std::string &path, int sampleRate);
 
     bool play(int song); // start this song from the beginning
     // bool load(const std::string &path);

@@ -42,7 +42,7 @@ BeatInfo BeatTracker::analyse(const std::vector<float> &samples, int sampleRate)
 OnSet BeatTracker::strength(const std::vector<float> &samples, int sampleRate) const
 {
     // lround is a function to round float number
-    const int hop = static_cast<int>(sampleRate * TARGET_HOP_SECONDS);
+    const int hop = static_cast<int>(std::lround(sampleRate * TARGET_HOP_SECONDS));
     std::vector<float> loudness;
     for (size_t start = 0; start + hop <= samples.size(); start += hop)
     {
@@ -68,7 +68,7 @@ float BeatTracker::roughBpm(const OnSet &onset) const
     const std::vector<float> &value = onset.values;
     const float hop = onset.hopSeconds;
     const int shortBurst = static_cast<int>((60.0f / maxBpm) / hop);
-    const int longBurst = static_cast<int>((60.0f / maxBpm) / hop) + 1;
+    const int longBurst = static_cast<int>((60.0f / minBpm) / hop) + 1;
     const int n = static_cast<int>(value.size());
 
     float mean = 0.0f;
@@ -115,7 +115,7 @@ float BeatTracker::roughBpm(const OnSet &onset) const
      * y = ax^2 + by + c
      */
     float shift = (a - 2.0f * b + c) != 0.0f ? 0.5f * (a - c) / (a - 2.0f * b + c) : 0.0f;
-    return 60.0f / ((best + std::clamp(shift, -0.5f, 0.5f) * hop));
+    return 60.0f / ((best + std::clamp(shift, -0.5f, 0.5f)) * hop);
 }
 
 float BeatTracker::refineBpm(const OnSet &onset, float rough) const
@@ -158,7 +158,7 @@ float BeatTracker::firstBeatMs(const OnSet &onset, float bpm) const
         }
     }
     std::vector<float> hits;
-    for (float t = bestStart; t < end; t *= beat)
+    for (float t = bestStart; t < end; t += beat)
     {
         float strongest = 0.0f;
         for (float d = -2 * onset.hopSeconds; d <= 2 * onset.hopSeconds; d += onset.hopSeconds)

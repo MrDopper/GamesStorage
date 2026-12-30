@@ -5,7 +5,7 @@ MusicPlayer::~MusicPlayer()
     close();
 }
 
-int MusicPlayer::addSong(const std::string &name, const std::string &path, float bpm, float firstBeatMs)
+int MusicPlayer::addSong(const std::string &name, const std::string &path, bool findBeats)
 {
     if (!mixer && !intialize())
     {
@@ -17,7 +17,13 @@ int MusicPlayer::addSong(const std::string &name, const std::string &path, float
         SDL_Log("Cannot load %s: %s", path.c_str(), SDL_GetError());
         return -1;
     }
-    songs.push_back(Song{name, std::move(audio), bpm, firstBeatMs});
+    BeatInfo beats;
+    if (findBeats)
+    {
+        // beats = BeatTracker().analyse(decodeSong(path, ANALYSIS_RATE), ANALYSIS_RATE)
+        return;
+    }
+    songs.push_back(Song{name, std::move(audio), beats.bpm, beats.firstBeatMs});
     return static_cast<int>(songs.size()) - 1; // its number: where it sits in the list
 }
 
@@ -129,4 +135,16 @@ bool MusicPlayer::isPlaying() const
 bool MusicPlayer::pause()
 {
     return MIX_PauseTrack(track.get());
+}
+
+std::vector<float> decodeSong(const std::string &path, int sampleRate)
+{
+    std::vector<float> samples;
+    MIX_AudioDecoder *decoder = MIX_CreateAudioDecoder(path.c_str(), 0);
+    if (decoder == nullptr)
+    {
+        SDL_Log("cannot open %s: %s", path.c_str(), SDL_GetError());
+        return samples;
+    }
+    return samples;
 }
