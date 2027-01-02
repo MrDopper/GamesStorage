@@ -69,8 +69,9 @@ int main(int argc, char *argv[])
 
     MusicPlayer music;
     MusicPlayer effects;
-    int theme = music.addSong("theme", assetPath("assets/music/themeSong.mp3"), 135.0f, 32.0f);
-    int crackSound = effects.addSong("crack", assetPath("assets/music/screenCrack.mp3"), 0.0f, 0.0f);
+    int theme = music.addSong("theme", assetPath("assets/music/themeSong.mp3"));
+    int crackSound = effects.addSong("crack", assetPath("assets/music/screenCrack.mp3"), false);
+    int fightSong = theme;
     if (theme == -1 || crackSound == -1 || !music.play(theme))
     {
         SDL_Log("Cannot start the music"); // addSong has already logged why
@@ -122,6 +123,10 @@ int main(int argc, char *argv[])
         {
             break;
         }
+        if (game.isOver())
+        {
+            music.pause();
+        }
 
         Uint64 now = SDL_GetTicks();
         float delta = (now - lastTime) / 1000.0f;
@@ -135,11 +140,21 @@ int main(int argc, char *argv[])
         // Store the previous stage
         Phase oldPhase = game.phase;
         int oldScore = game.score; // a slam can change the score without a click
+        if (game.phase == Phase::BossFight)
+        {
+            game.fightTime = (music.positionMs() - music.current()->firstBeatMs) / 1000.0f;
+        }
         game.updateGame(delta);
         // The round has just ended: the screen cracks, so play the crack on top of the music
         if (oldPhase == Phase::Whacking && game.phase == Phase::BossIntro)
         {
             effects.play(crackSound);
+        }
+        if (oldPhase == Phase::BossIntro && game.phase == Phase::BossFight)
+        {
+            const Song *song = music.current();
+            float lengthSeconds = (music.songDuration(fightSong));
+            game.startFight(lengthSeconds, song->bpm);
         }
 
         if (game.phase != oldPhase || game.score != oldScore)

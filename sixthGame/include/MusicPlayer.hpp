@@ -6,6 +6,8 @@
 #include <vector>
 #include "beatTracker.hpp"
 
+static constexpr int ANALYSE_RATE = 11025; // 44100 hz / 4
+static constexpr int BUFFER_SIZE = 4096; //Or whatever works best
 struct MixerDestroy
 {
     void operator()(MIX_Mixer *mixer) const noexcept

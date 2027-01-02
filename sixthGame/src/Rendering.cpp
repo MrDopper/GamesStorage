@@ -80,7 +80,7 @@ void Rendering::drawhub(SDL_Renderer *renderer, const Texture &t, const Game &ga
     }
     else if (game.phase == Phase::BossFight)
     {
-        drawBar(renderer, rightBar, game.phaseTime / FIGHT_TIME, BAR_COLOUR); // how far through the song
+        drawBar(renderer, rightBar, game.phaseTime / game.fightTime, BAR_COLOUR); // how far through the song
         SDL_FRect kingBar = {KING_BAR_X, 26.0f, KING_BAR_W, 18.0f};
         drawBar(renderer, kingBar, game.king.health / game.king.maxHealth, KING_BAR_COLOUR); // the King's health
     }
@@ -281,7 +281,7 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
         return; // no attack happens
     }
     const Stage &st = STAGES[game.plan[game.activateAttack].stage];
-    float approach = st.appoarchBeat * BEAT_TIME; // seconds a circle is on screen before its beat
+    float approach = st.appoarchBeat * game.beatTime; // seconds a circle is on screen before its beat
     drawTrail(renderer, t, game, approach);
     // Last circle first, so the next one to click ends up on top
     for (int i = game.circleCount - 1; i >= 0; i--)

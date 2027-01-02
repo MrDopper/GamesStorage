@@ -14,9 +14,9 @@ namespace
 };
 
 // Which stage a bar of the fight belongs to: each stage is a third of the song
-inline int stageAt(int bar)
+inline int stageAt(int bar, int songBars)
 {
-    return std::min(STAGE_COUNT - 1, STAGE_COUNT * bar / SONG_BARS); // return the progress of the song e.g.: if the song is current bar 10 the stage will be at stage 1.
+    return std::min(STAGE_COUNT - 1, STAGE_COUNT * bar / songBars); // return the progress of the song e.g.: if the song is current bar 10 the stage will be at stage 1.
 }
 // ———————————————— Attack Plan————————————————————//
 // Set Up for the next attack
@@ -26,9 +26,9 @@ void Game::buildPlan()
     int bar = 0;
     while (true)
     {
-        int stage = stageAt(bar);
+        int stage = stageAt(bar, songBars);
         bar += STAGES[stage].restBar; // Rest before attack
-        if (bar + 1 >= SONG_BARS - 1)
+        if (bar + 1 >= songBars - 1)
         {
             break; // no room for a warning and a hit bar: keep the last bar for the ending
         }
@@ -52,7 +52,7 @@ void Game::startAttack(int index)
     const Stage &sg = STAGES[attack.stage];
 
     circleCount = sg.circleCount;
-    hits = 0; // each attack counts its own hits
+    hits = 0;                     // each attack counts its own hits
     int recent[3] = {-1, -1, -1}; // The last 3 spots used, so the circle won't overlap
     for (int i = 0; i < circleCount; i++)
     {
@@ -70,7 +70,7 @@ void Game::startAttack(int index)
         hit.hand = hand;
         hit.x = hands[hand].x + spotX;
         hit.y = Hand::SCREEN_BOTTOM - Hand::MAX_SHOWN + s[1];
-        hit.time = (attack.hitBar * 4 + sg.beats[i]) * BEAT_TIME;
+        hit.time = (attack.hitBar * 4 + sg.beats[i]) * beatTime;
     }
     for (int i = 0; i < circleCount; i++)
     {
@@ -180,7 +180,7 @@ void Game::updateRound(float delta)
 void Game::updateFight(float delta)
 {
     // The song is over: that's when the fight is decided
-    if (phaseTime >= FIGHT_TIME)
+    if (phaseTime >= fightTime)
     {
         endFight();
         return;
@@ -197,7 +197,7 @@ void Game::updateFight(float delta)
         spawnMole();
         spawnTimer = SPAWN_GAP;
     }
-    float beats = phaseTime / BEAT_TIME;         // how many beats since the fight began
+    float beats = phaseTime / beatTime;          // how many beats since the fight began
     float beatPhase = beats - std::floor(beats); // How far is this beat
     if (beatPhase < BEAT_POSE)
     {
@@ -216,7 +216,7 @@ void Game::updateFight(float delta)
         king.pose = KingPose::Stunned; // a stun wins over the beat
     }
     // A new bar: is it time to attack?
-    int bar = static_cast<int>(std::floor(phaseTime / BAR_TIME));
+    int bar = static_cast<int>(std::floor(phaseTime / barTime));
     if (bar != lastBar)
     {
         lastBar = bar;
@@ -240,7 +240,7 @@ void Game::updateFight(float delta)
         }
     }
     //// The hit bar is over: the hands go back to rest (step 6 will decide stun or slam here)
-    if (activateAttack != -1 && phaseTime >= (plan[activateAttack].hitBar + 1) * BAR_TIME)
+    if (activateAttack != -1 && phaseTime >= (plan[activateAttack].hitBar + 1) * barTime)
     {
         resolveAttack();
     }
@@ -278,11 +278,11 @@ void Game::resolveAttack()
             if (used[h])
             {
                 hands[h].pose = HandPose::Stun;
-                hands[h].poseUntil = phaseTime + BAR_TIME;
+                hands[h].poseUntil = phaseTime + barTime;
             }
         }
-        king.stunnedUntil = phaseTime + BAR_TIME;
-        king.hurt(STUN_DAMAGE);       // and takes extra damage
+        king.stunnedUntil = phaseTime + barTime;
+        king.hurt(STUN_DAMAGE); // and takes extra damage
     }
     else
     {
@@ -296,7 +296,7 @@ void Game::resolveAttack()
             }
         }
         crack.flash(ATTACK_FLASH);
-        crack.addCrack();         // the right crack, or nothing if there are two already
+        crack.addCrack();           // the right crack, or nothing if there are two already
         loseScore(sg.attackDamage); // more damage in later stages
     }
     activateAttack = -1; // the attack is over
@@ -315,11 +315,6 @@ void Game::updateIntro(float delta)
     {
         phase = Phase::BossFight;
         phaseTime = 0.0f;
-        spawnTimer = SPAWN_GAP;
-        buildPlan();
-        nextAttack = 0;
-        lastBar = -1;
-        activateAttack = -1;
     }
 }
 // ———————————————————————_Spawn Enemies—————————————————————//
@@ -416,6 +411,25 @@ bool Game::hitCircle(float mouseX, float mouseY)
     }
     SDL_Log("circle %d: %+.0f ms, combo %d, score %d", next + 1, error * 1000.0f, combo, score);
     return true;
+}
+
+void Game::startFight(float lengthSeconds, float bpm)
+{
+    if (bpm <= 0.0f)
+    {
+        SDL_Log("The fight song has no beat");
+        return;
+    }
+    beatTime = 60.0f / bpm;
+    barTime = 4.0f * beatTime;
+    fightLength = lengthSeconds;
+    songBars = static_cast<int>(std::floor(lengthSeconds / barTime));
+    fightTime = 0.0f;
+    spawnTimer = SPAWN_GAP;
+    buildPlan();
+    nextAttack = 0;
+    lastBar = -1;
+    activateAttack = -1;
 }
 
 bool Game::whack(float mouseX, float mouseY)

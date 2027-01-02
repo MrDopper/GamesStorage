@@ -20,8 +20,15 @@ int MusicPlayer::addSong(const std::string &name, const std::string &path, bool 
     BeatInfo beats;
     if (findBeats)
     {
-        // beats = BeatTracker().analyse(decodeSong(path, ANALYSIS_RATE), ANALYSIS_RATE)
-        return;
+        beats = BeatTracker().analyse(decodeSong(path, ANALYSE_RATE), ANALYSE_RATE);
+        if (beats.bpm <= 0.0f)
+        {
+            SDL_Log("No Beat found in %s", path.c_str());
+        }
+        else
+        {
+            SDL_Log("%s: %.2f BPM, first beat at %.0f ms", name.c_str(), beats.bpm, beats.firstBeatMs);
+        }
     }
     songs.push_back(Song{name, std::move(audio), beats.bpm, beats.firstBeatMs});
     return static_cast<int>(songs.size()) - 1; // its number: where it sits in the list
@@ -137,7 +144,7 @@ bool MusicPlayer::pause()
     return MIX_PauseTrack(track.get());
 }
 
-std::vector<float> decodeSong(const std::string &path, int sampleRate)
+std::vector<float> MusicPlayer::decodeSong(const std::string &path, int sampleRate)
 {
     std::vector<float> samples;
     MIX_AudioDecoder *decoder = MIX_CreateAudioDecoder(path.c_str(), 0);
@@ -146,5 +153,13 @@ std::vector<float> decodeSong(const std::string &path, int sampleRate)
         SDL_Log("cannot open %s: %s", path.c_str(), SDL_GetError());
         return samples;
     }
+    float buffer[4096];
+    int byte = 0;
+    SDL_AudioSpec want = {SDL_AUDIO_F32, 1, sampleRate};
+    while ((byte = MIX_DecodeAudio(decoder, buffer, sizeof(buffer), &want)) > 0)
+    {
+        samples.insert(samples.end(), buffer, buffer + byte / sizeof(float));
+    }
+    MIX_DestroyAudioDecoder(decoder);
     return samples;
 }
