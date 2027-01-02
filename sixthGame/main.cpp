@@ -150,15 +150,15 @@ int main(int argc, char *argv[])
         if (oldPhase == Phase::Whacking && game.phase == Phase::BossIntro)
         {
             effects.play(crackSound);
-            if (game.slamCount != oldSlams)
-            {
-                effects.play(crackSound);
-            }
+        }
+        if (game.slamCount != oldSlams)
+        {
+            effects.play(crackSound);
         }
         if (oldPhase == Phase::BossIntro && game.phase == Phase::BossFight)
         {
             const Song *song = music.current();
-            float lengthSeconds = (music.songDuration(fightSong));
+            float lengthSeconds = (music.songDuration(fightSong) - song->firstBeatMs) / 1000.0f;
             game.startFight(lengthSeconds, song->bpm);
         }
 
