@@ -335,7 +335,7 @@ void Rendering::drawTrail(SDL_Renderer *renderer, const Texture &t, const Game &
     {
         const HitCircle &from = game.circles[i];
         const HitCircle &to = game.circles[i + 1];
-        if (!circleShowing(from, approach, game.fightTime) || !circleShowing(to, approach, game.phaseTime))
+        if (!circleShowing(from, approach, game.fightTime) || !circleShowing(to, approach, game.fightTime))
         {
             continue; // the trail only joins two circles that are both on screen
         }

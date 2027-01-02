@@ -221,6 +221,10 @@ void Game::updateFight(float delta)
     if (bar != lastBar)
     {
         lastBar = bar;
+        while (nextAttack < static_cast<int>(plan.size()) && plan[nextAttack].warnBar < bar)
+        {
+            nextAttack++;
+        }
         if (nextAttack < static_cast<int>(plan.size()) && plan[nextAttack].warnBar == bar)
         {
             startAttack(nextAttack);
