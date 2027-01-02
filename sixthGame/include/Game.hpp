@@ -90,6 +90,7 @@ struct Game
     int nextAttack = 0;       // Check if the next attack is ready
     int lastBar = -1;         // Check if the last attack is registered
     int activateAttack = -1;  // Check if the current attack is occur
+    int slamCount = 0;
     void buildPlan();
     void startAttack(int index);
     void loseScore(int amount); // take points away, never below 0

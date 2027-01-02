@@ -108,6 +108,7 @@ void Game::reset()
     spawnTimer = START_SPAWN_GAP;
     swingTimer = 0.0f;
     crack.reset();
+    slamCount = 0;
     king = Boss{}; // back in his hole
     phaseTime = 0.0f;
     phase = Phase::Whacking;
@@ -180,7 +181,7 @@ void Game::updateRound(float delta)
 void Game::updateFight(float delta)
 {
     // The song is over: that's when the fight is decided
-    if (phaseTime >= fightTime)
+    if (fightTime >= fightLength)
     {
         endFight();
         return;
@@ -197,7 +198,7 @@ void Game::updateFight(float delta)
         spawnMole();
         spawnTimer = SPAWN_GAP;
     }
-    float beats = phaseTime / beatTime;          // how many beats since the fight began
+    float beats = fightTime / beatTime;          // how many beats since the fight began
     float beatPhase = beats - std::floor(beats); // How far is this beat
     if (beatPhase < BEAT_POSE)
     {
@@ -216,7 +217,7 @@ void Game::updateFight(float delta)
         king.pose = KingPose::Stunned; // a stun wins over the beat
     }
     // A new bar: is it time to attack?
-    int bar = static_cast<int>(std::floor(phaseTime / barTime));
+    int bar = static_cast<int>(std::floor(fightTime / barTime));
     if (bar != lastBar)
     {
         lastBar = bar;
@@ -231,7 +232,7 @@ void Game::updateFight(float delta)
         for (int i = 0; i < circleCount; i++)
         {
             HitCircle &c = circles[i];
-            if (c.performance == Performance::None && phaseTime > c.time + BAD_WINDOW)
+            if (c.performance == Performance::None && fightTime > c.time + BAD_WINDOW)
             {
                 c.performance = Performance::Miss;
                 SDL_Log("circle %d: Miss", i + 1);
@@ -240,7 +241,7 @@ void Game::updateFight(float delta)
         }
     }
     //// The hit bar is over: the hands go back to rest (step 6 will decide stun or slam here)
-    if (activateAttack != -1 && phaseTime >= (plan[activateAttack].hitBar + 1) * barTime)
+    if (activateAttack != -1 && fightTime >= (plan[activateAttack].hitBar + 1) * barTime)
     {
         resolveAttack();
     }
@@ -278,10 +279,10 @@ void Game::resolveAttack()
             if (used[h])
             {
                 hands[h].pose = HandPose::Stun;
-                hands[h].poseUntil = phaseTime + barTime;
+                hands[h].poseUntil = fightTime + barTime;
             }
         }
-        king.stunnedUntil = phaseTime + barTime;
+        king.stunnedUntil = fightTime + barTime;
         king.hurt(STUN_DAMAGE); // and takes extra damage
     }
     else
@@ -292,11 +293,12 @@ void Game::resolveAttack()
             if (used[h])
             {
                 hands[h].pose = HandPose::Attack;
-                hands[h].poseUntil = phaseTime + SLAM_POSE_TIME;
+                hands[h].poseUntil = fightTime + SLAM_POSE_TIME;
             }
         }
         crack.flash(ATTACK_FLASH);
-        crack.addCrack();           // the right crack, or nothing if there are two already
+        crack.addCrack(); // the right crack, or nothing if there are two already
+        slamCount++;
         loseScore(sg.attackDamage); // more damage in later stages
     }
     activateAttack = -1; // the attack is over
@@ -373,7 +375,7 @@ bool Game::hitCircle(float mouseX, float mouseY)
         return false;
     }
     // Check: how far the circle goes
-    float error = phaseTime - c.time;
+    float error = fightTime - c.time;
     if (error < -BAD_WINDOW)
     {
         return true;

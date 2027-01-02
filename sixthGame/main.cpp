@@ -139,6 +139,7 @@ int main(int argc, char *argv[])
         }
         // Store the previous stage
         Phase oldPhase = game.phase;
+        int oldSlams = game.slamCount;
         int oldScore = game.score; // a slam can change the score without a click
         if (game.phase == Phase::BossFight)
         {
@@ -149,6 +150,10 @@ int main(int argc, char *argv[])
         if (oldPhase == Phase::Whacking && game.phase == Phase::BossIntro)
         {
             effects.play(crackSound);
+            if (game.slamCount != oldSlams)
+            {
+                effects.play(crackSound);
+            }
         }
         if (oldPhase == Phase::BossIntro && game.phase == Phase::BossFight)
         {

@@ -80,7 +80,7 @@ void Rendering::drawhub(SDL_Renderer *renderer, const Texture &t, const Game &ga
     }
     else if (game.phase == Phase::BossFight)
     {
-        drawBar(renderer, rightBar, game.phaseTime / game.fightTime, BAR_COLOUR); // how far through the song
+        drawBar(renderer, rightBar, game.fightTime / game.fightLength, BAR_COLOUR); // how far through the song
         SDL_FRect kingBar = {KING_BAR_X, 26.0f, KING_BAR_W, 18.0f};
         drawBar(renderer, kingBar, game.king.health / game.king.maxHealth, KING_BAR_COLOUR); // the King's health
     }
@@ -292,7 +292,7 @@ void Rendering::drawCircles(SDL_Renderer *renderer, const Texture &t, const Game
         {
             continue; // already hit or missed
         }
-        float ahead = c.time - game.phaseTime; // seconds until its beat
+        float ahead = c.time - game.fightTime; // seconds until its beat
         if (ahead > approach || ahead < -BAD_WINDOW)
         {
             continue; // too early to show, or too late to hit
@@ -335,7 +335,7 @@ void Rendering::drawTrail(SDL_Renderer *renderer, const Texture &t, const Game &
     {
         const HitCircle &from = game.circles[i];
         const HitCircle &to = game.circles[i + 1];
-        if (!circleShowing(from, approach, game.phaseTime) || !circleShowing(to, approach, game.phaseTime))
+        if (!circleShowing(from, approach, game.fightTime) || !circleShowing(to, approach, game.phaseTime))
         {
             continue; // the trail only joins two circles that are both on screen
         }
@@ -350,7 +350,7 @@ void Rendering::drawTrail(SDL_Renderer *renderer, const Texture &t, const Game &
         }
 
         // Fade in as the next circle appears
-        float appeared = game.phaseTime - (to.time - approach); // seconds since `to` appeared
+        float appeared = game.fightTime - (to.time - approach); // seconds since `to` appeared
         float fade = std::clamp(appeared / (approach * TRAIL_FADE_IN), 0.0f, 1.0f);
         SDL_SetTextureAlphaMod(t.trailDot.get(), static_cast<Uint8>(255.0f * fade));
 
