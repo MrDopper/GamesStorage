@@ -212,7 +212,7 @@ void Game::updateFight(float delta)
     {
         king.pose = KingPose::Hurt; // worn out, but the song isn't over yet
     }
-    if (phaseTime < king.stunnedUntil)
+    if (fightTime < king.stunnedUntil)
     {
         king.pose = KingPose::Stunned; // a stun wins over the beat
     }
@@ -254,7 +254,7 @@ void Game::updateFight(float delta)
     for (Hand &hand : hands)
     {
         bool timed = hand.pose == HandPose::Attack || hand.pose == HandPose::Stun;
-        if (timed && phaseTime >= hand.poseUntil)
+        if (timed && fightTime >= hand.poseUntil)
         {
             hand.pose = HandPose::Rest;
         }
